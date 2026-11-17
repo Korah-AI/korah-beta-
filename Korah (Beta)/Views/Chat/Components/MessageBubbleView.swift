@@ -79,12 +79,7 @@ struct MessageBubbleView: View {
             assistantHeader
 
             if message.content.isEmpty && message.isStreaming {
-                HStack(spacing: Spacing.xs) {
-                    Text("Thinking")
-                        .font(.kSubheadline)
-                        .foregroundStyle(Color.kTextSecondary)
-                    StreamingCursor()
-                }
+                ThinkingPreviewView(thoughts: message.thoughts)
             } else {
                 HStack(alignment: .bottom, spacing: Spacing.xxs) {
                     MathMarkdownWebView(content: message.content)

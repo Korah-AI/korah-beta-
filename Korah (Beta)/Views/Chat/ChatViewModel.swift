@@ -207,12 +207,14 @@ final class ChatViewModel {
         }
         
         // Matches the web app (korah-chat.js callChatApi): plain markdown
-        // streaming, temperature 0.7, no JSON response_format.
+        // streaming, temperature 0.7, no JSON response_format. Thought
+        // summaries are requested for the thinking preview.
         let body: [String: Any] = [
             "model": APIConfig.chatModel,
             "messages": apiMessages,
             "temperature": 0.7,
-            "stream": true
+            "stream": true,
+            "include_thoughts": true
         ]
         
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
@@ -247,9 +249,21 @@ final class ChatViewModel {
                     guard let jsonData = data.data(using: .utf8),
                           let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
                           let choices = json["choices"] as? [[String: Any]],
-                          let delta = choices.first?["delta"] as? [String: Any],
-                          let content = delta["content"] as? String else { continue }
-                    
+                          let delta = choices.first?["delta"] as? [String: Any] else { continue }
+
+                    // Gemini thought summaries arrive as delta.reasoning before the answer.
+                    // Only shown until the first answer chunk, like the web chat.
+                    if let reasoning = delta["reasoning"] as? String, fullContent.isEmpty {
+                        await MainActor.run {
+                            if assistantIndex < messages.count {
+                                messages[assistantIndex].thoughts += reasoning.replacingOccurrences(of: "**", with: "")
+                            }
+                        }
+                        continue
+                    }
+
+                    guard let content = delta["content"] as? String else { continue }
+
                     fullContent += content
                     
                     // Throttled update

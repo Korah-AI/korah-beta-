@@ -27,6 +27,8 @@ struct ChatMessage: Identifiable, Equatable {
     let id: UUID
     let role: MessageRole
     var content: String
+    /// Live model thought summary, shown only while the answer is still empty
+    var thoughts: String = ""
     let timestamp: Date
     var image: UIImage?
     var state: MessageState
@@ -63,6 +65,7 @@ struct ChatMessage: Identifiable, Equatable {
         lhs.id == rhs.id &&
         lhs.role == rhs.role &&
         lhs.content == rhs.content &&
+        lhs.thoughts == rhs.thoughts &&
         lhs.state == rhs.state
     }
 }
