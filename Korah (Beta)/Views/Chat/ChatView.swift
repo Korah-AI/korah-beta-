@@ -179,11 +179,10 @@ struct ChatView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 112, height: 112)
-                    .shadow(color: SATAccent.violet.solid.opacity(0.35), radius: 18, y: 8)
 
                 // Title
                 VStack(spacing: Spacing.xs) {
-                    Text("Ask Me Anything")
+                    Text("Ask me anything")
                         .font(.kTitle)
                         .foregroundStyle(Color.kTextPrimary)
 
@@ -298,7 +297,7 @@ private struct ChatHeaderBar: View {
             toggleChip(title: "Chat", icon: "message.fill", active: !showCameraMode, action: onSelectChat)
         }
         .padding(3)
-        .background(Capsule().fill(.ultraThinMaterial))
+        .background(Capsule().fill(Color.kSurfaceElevated))
         .overlay(Capsule().stroke(Color.kBorder, lineWidth: 1))
     }
 
@@ -314,7 +313,7 @@ private struct ChatHeaderBar: View {
             .padding(.vertical, 6)
             .padding(.horizontal, Spacing.sm)
             .background(
-                Capsule().fill(active ? AnyShapeStyle(SATAccent.violet.solid) : AnyShapeStyle(Color.clear))
+                Capsule().fill(active ? AnyShapeStyle(SATAccent.blue.solid) : AnyShapeStyle(Color.clear))
             )
         }
         .buttonStyle(.plain)
@@ -336,8 +335,8 @@ private struct ChatHeaderBar: View {
 
 // MARK: - SAT Starter Card
 
-/// Welcome-screen prompt tile. Each carries its own category color — a solid
-/// tinted icon chip and a matching border — echoing the web home page tiles.
+/// Welcome-screen prompt tile: a flat neutral row whose icon sits on a solid
+/// tile in the starter's tone, like the web quick prompt rows.
 private struct SATStarterCard: View {
     let starter: SATStarter
     let action: () -> Void
@@ -352,17 +351,17 @@ private struct SATStarterCard: View {
                     .font(.kHeadline)
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
-                    .background(RoundedRectangle(cornerRadius: CornerRadius.sm, style: .continuous).fill(Color.white.opacity(0.2)))
+                    .background(RoundedRectangle(cornerRadius: CornerRadius.sm, style: .continuous).fill(starter.accent.solid))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(starter.title)
                         .font(.kBodyBold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.kTextPrimary)
                         .multilineTextAlignment(.leading)
 
                     Text(starter.subtitle)
                         .font(.kCaption)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(Color.kTextSecondary)
                         .multilineTextAlignment(.leading)
                 }
 
@@ -370,22 +369,19 @@ private struct SATStarterCard: View {
 
                 Image(systemName: "chevron.right")
                     .font(.kCaption.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(starter.accent.solid)
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .fill(starter.accent.solid)
-            )
+            .kPanel()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
     }
 }
 
 // MARK: - Delete Chat Confirmation
 
-/// Custom "are you sure?" sheet styled like the web delete modal — a glass card
+/// Custom "are you sure?" sheet styled like the web delete modal: a flat card
 /// with a red destructive action, instead of the default system alert.
 private struct DeleteChatConfirmView: View {
     let onCancel: () -> Void
@@ -393,16 +389,16 @@ private struct DeleteChatConfirmView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture { onCancel() }
 
             VStack(spacing: Spacing.md) {
                 Image(systemName: "trash")
                     .font(.title2)
-                    .foregroundStyle(SATAccent.red.solid)
+                    .foregroundStyle(.white)
                     .frame(width: 52, height: 52)
-                    .background(Circle().fill(SATAccent.red.tint))
+                    .background(Circle().fill(SATAccent.red.solid))
 
                 VStack(spacing: Spacing.xxs) {
                     Text("Delete this chat?")
@@ -447,7 +443,7 @@ private struct DeleteChatConfirmView: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous)
-                    .stroke(SATAccent.red.border, lineWidth: 1)
+                    .stroke(Color.kBorder, lineWidth: 1)
             )
             .kShadowStrong()
             .padding(.horizontal, Spacing.xl)

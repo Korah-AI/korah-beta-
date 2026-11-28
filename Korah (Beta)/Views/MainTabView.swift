@@ -19,30 +19,39 @@ struct MainTabView: View {
         TabView(selection: $selectedTab) {
             SATHomeView(onOpenProfile: { selectedTab = .profile },
                         onOpenChat: { selectedTab = .chat })
-                .tabItem { Label("Home", systemImage: "graduationcap.fill") }
+                .tabItem { Label { Text("Home") } icon: { tabIcon("graduationcap.fill", .kBlue) } }
                 .tag(Tab.sat)
 
             SATPracticeView()
-                .tabItem { Label("Practice", systemImage: "bolt.fill") }
+                .tabItem { Label { Text("Practice") } icon: { tabIcon("bolt.fill", .kOrange) } }
                 .tag(Tab.practice)
 
             ChatView()
-                .tabItem { Label("Ask Korah", systemImage: "bubble.left.and.bubble.right.fill") }
+                .tabItem { Label { Text("Ask Korah") } icon: { tabIcon("bubble.left.and.bubble.right.fill", .kTeal) } }
                 .tag(Tab.chat)
 
             SATAnalyticsView()
-                .tabItem { Label("Analytics", systemImage: "chart.bar.fill") }
+                .tabItem { Label { Text("Analytics") } icon: { tabIcon("chart.bar.fill", .kPink) } }
                 .tag(Tab.analytics)
 
             ProfileView()
-                .tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }
+                .tabItem { Label { Text("Profile") } icon: { tabIcon("person.crop.circle.fill", .kGreen) } }
                 .tag(Tab.profile)
         }
-        // NOTE: The selected-tab tint is set via the UITabBar appearance proxy
-        // in KorahApp.init(). Do NOT add `.tint(Color.kAccent)` here — a SwiftUI
-        // `.tint()` on the TabView overrides the appearance proxy and only takes
-        // effect after a view rebuild (backgrounding/foregrounding), which is the
+        // NOTE: Label colours are set via the UITabBar appearance proxy in
+        // KorahApp.init(). Do NOT add `.tint()` here: a SwiftUI `.tint()` on
+        // the TabView overrides the appearance proxy and only takes effect
+        // after a view rebuild (backgrounding/foregrounding), which is the
         // exact cold-launch bug where the tab bar shows untinted on first open.
+    }
+
+    /// Each tab owns a tone, like the destinations in the web sidebar. The
+    /// icon is rendered in its tone in every state (`.alwaysOriginal` keeps
+    /// the tab bar from recolouring it); the label carries the selection.
+    private func tabIcon(_ systemName: String, _ tone: Color) -> Image {
+        let image = UIImage(systemName: systemName)?
+            .withTintColor(UIColor(tone), renderingMode: .alwaysOriginal)
+        return Image(uiImage: image ?? UIImage())
     }
 }
 

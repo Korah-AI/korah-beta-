@@ -109,7 +109,7 @@ struct StudyPlanView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .stroke(Color.kError.opacity(0.3), lineWidth: 1)
+                .stroke(Color.kBorder, lineWidth: 1)
         )
         .kShadowMedium()
         .transition(.scale(scale: 0.95, anchor: .topTrailing).combined(with: .opacity))
@@ -144,7 +144,7 @@ struct StudyPlanView: View {
                 Spacer()
                 Text("Test day \(testDayLabel(plan))")
                     .font(.kCaption)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -159,10 +159,9 @@ struct StudyPlanView: View {
         }
         .padding(Spacing.md)
         .background(
-            LinearGradient(colors: [StudyPlanSetupView.indigo, StudyPlanSetupView.indigo.lightened(by: 0.18)],
-                           startPoint: .leading, endPoint: .trailing)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(StudyPlanSetupView.indigo)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func testDayLabel(_ plan: StudyPlan) -> String {
@@ -176,36 +175,32 @@ struct StudyPlanView: View {
         let sessionsByDate = plan.sessionsByDate
         let tint = StudyPlanSetupView.indigo
         return VStack(spacing: 0) {
-            // Gradient header (month/year + chevrons), filled to match the
-            // SATHomeView dashboard cards rather than the flat dark body.
+            // Header (month/year + chevrons): title in the plan tone on
+            // the flat card.
             HStack {
                 Text(displayedMonth.formatted(.dateTime.month(.wide).year()))
                     .font(.kTitle2.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(tint)
                     .contentTransition(.numericText())
                 Spacer()
                 Button { stepMonth(-1) } label: {
                     Image(systemName: "chevron.left")
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.kTextPrimary)
                         .frame(width: 32, height: 32)
-                        .background(Circle().fill(Color.white.opacity(0.2)))
+                        .background(Circle().fill(Color.kSurfaceElevated))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
                 Button { stepMonth(1) } label: {
                     Image(systemName: "chevron.right")
                         .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.kTextPrimary)
                         .frame(width: 32, height: 32)
-                        .background(Circle().fill(Color.white.opacity(0.2)))
+                        .background(Circle().fill(Color.kSurfaceElevated))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
             }
             .padding(Spacing.md)
-            .background(
-                LinearGradient(colors: [tint, tint.lightened(by: 0.18)],
-                               startPoint: .leading, endPoint: .trailing)
-            )
 
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 // Weekday header (today's column tinted)
@@ -213,7 +208,7 @@ struct StudyPlanView: View {
                     ForEach(Array(StudyPlanDates.dayLabels.enumerated()), id: \.offset) { index, label in
                         Text(label)
                             .font(.kCaption.weight(.semibold))
-                            .foregroundStyle(index == todayColumn ? Color.kAccentLight : Color.kTextPrimary)
+                            .foregroundStyle(index == todayColumn ? tint : Color.kTextSecondary)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -230,19 +225,9 @@ struct StudyPlanView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Spacing.md)
-            .background(
-                ZStack {
-                    Color.kSurfaceElevated
-                    tint.opacity(0.14)
-                }
-            )
+            .padding([.horizontal, .bottom], Spacing.md)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(tint.opacity(0.35), lineWidth: 1)
-        )
+        .satDarkCard()
         .animation(KAnimation.quick, value: selectedDate)
     }
 
@@ -280,12 +265,12 @@ struct StudyPlanView: View {
             .frame(height: 44)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(tint ?? Color.white.opacity(0.06))
+                    .fill(tint ?? Color.kSurfaceElevated)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(isSelected ? Color.white.opacity(0.95)
-                            : (isToday ? Color.kAccentLight.opacity(0.8) : .clear),
+                    .stroke(isSelected ? Color.kTextPrimary
+                            : (isToday ? Color.kAccent : .clear),
                             lineWidth: isSelected ? 2 : 1.5)
             )
             .scaleEffect(isSelected ? 1.05 : 1)
@@ -305,7 +290,7 @@ struct StudyPlanView: View {
     // MARK: - Events list
 
     /// Every session in the plan, sorted chronologically. Tapping a calendar
-    /// day no longer filters this list — it just pulses the matching rows so
+    /// day no longer filters this list. It rings the matching rows so
     /// the full plan stays visible at all times.
     private func eventsList(_ plan: StudyPlan) -> some View {
         let sessions = plan.sessions.sorted {
@@ -320,16 +305,15 @@ struct StudyPlanView: View {
                 HStack(spacing: Spacing.sm) {
                     Image(systemName: "flag.fill")
                         .font(.headline)
-                        .foregroundStyle(Color.kGold)
                     Text("Test day. You've got this!")
                         .font(.kSubheadline.weight(.semibold))
-                        .foregroundStyle(Color.kTextPrimary)
                 }
+                .foregroundStyle(.white)
                 .padding(Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                        .fill(Color.kGold.opacity(0.12))
+                        .fill(Color.kGold)
                 )
             }
 
@@ -403,8 +387,8 @@ struct StudyPlanView: View {
         }
     }
 
-    static let mathTint = Color(red: 0.22, green: 0.65, blue: 0.45)
-    static let englishTint = Color(red: 0.30, green: 0.51, blue: 0.94)
+    static var mathTint: Color { .kGreen }
+    static var englishTint: Color { .kBlue }
 }
 
 // MARK: - Feedback card (shared with the setup preview)
@@ -420,7 +404,7 @@ struct StudyPlanFeedbackCard: View {
             if !feedback.headline.isEmpty {
                 Text(feedback.headline)
                     .font(.kBodyBold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.kTextPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Array(feedback.priorities.enumerated()), id: \.offset) { _, priority in
@@ -431,14 +415,14 @@ struct StudyPlanFeedbackCard: View {
                         .padding(.top, 2)
                     Text(priority)
                         .font(.kSubheadline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.kTextPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !feedback.weeklyFocus.isEmpty {
                 Text(feedback.weeklyFocus)
                     .font(.kCaption)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.kTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -452,8 +436,6 @@ struct StudyPlanSessionRow: View {
     var showsDate = false
     var pulsate = false
     var onToggle: (() -> Void)? = nil
-
-    @State private var pulseUp = false
 
     private var tint: Color {
         session.subject == "math" ? StudyPlanView.mathTint : StudyPlanView.englishTint
@@ -474,7 +456,7 @@ struct StudyPlanSessionRow: View {
     var body: some View {
         HStack(spacing: Spacing.sm) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(.white.opacity(0.6))
+                .fill(.white)
                 .frame(width: 4, height: 44)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -484,10 +466,10 @@ struct StudyPlanSessionRow: View {
                 Text(session.skillName)
                     .font(.kSubheadline.weight(.semibold))
                     .foregroundStyle(.white)
-                    .strikethrough(session.completed, color: .white.opacity(0.7))
+                    .strikethrough(session.completed, color: .white)
                 Text(session.activity)
                     .font(.kCaption)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
@@ -498,7 +480,7 @@ struct StudyPlanSessionRow: View {
                 } label: {
                     Image(systemName: session.completed ? "checkmark.circle.fill" : "circle")
                         .font(.title3)
-                        .foregroundStyle(session.completed ? .white : .white.opacity(0.55))
+                        .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
@@ -510,26 +492,14 @@ struct StudyPlanSessionRow: View {
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
                 .fill(tint)
         )
+        // Rows for the selected calendar day get a static ring, no loop.
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .stroke(.white.opacity(pulsate ? (pulseUp ? 0.95 : 0.35) : 0.15), lineWidth: pulsate ? 2 : 1)
+                .stroke(pulsate ? Color.kTextPrimary : .clear, lineWidth: 2)
         )
-        .scaleEffect(pulsate && pulseUp ? 1.02 : 1)
+        .scaleEffect(pulsate ? 1.01 : 1)
         .opacity(session.completed ? 0.7 : 1)
         .animation(KAnimation.quick, value: session.completed)
-        .onAppear { updatePulse(pulsate) }
-        .onChange(of: pulsate) { _, newValue in updatePulse(newValue) }
-    }
-
-    private func updatePulse(_ active: Bool) {
-        if active {
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                pulseUp = true
-            }
-        } else {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                pulseUp = false
-            }
-        }
+        .animation(KAnimation.quick, value: pulsate)
     }
 }

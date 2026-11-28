@@ -332,42 +332,40 @@ struct SATRushView: View {
                 HStack(alignment: .top) {
                     Image(systemName: icon)
                         .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(selected ? tint : .white)
                         .frame(width: 68, height: 68)
                         .background(
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(Color.white.opacity(0.22))
+                                .fill(selected ? Color.white : tint)
                         )
                     Spacer()
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                         .font(.title2)
-                        .foregroundStyle(.white.opacity(selected ? 1 : 0.6))
+                        .foregroundStyle(selected ? Color.white : Color.kTextTertiary)
                 }
                 Spacer(minLength: Spacing.md)
                 Text(title)
                     .font(.kTitle.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(selected ? Color.white : tint)
                 Text(blurb)
                     .font(.kSubheadline)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(selected ? Color.white : Color.kTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: 180, alignment: .leading)
             .padding(Spacing.lg)
             .background(
-                LinearGradient(colors: [tint, tint.lightened(by: 0.18)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous)
+                    .fill(selected ? tint : Color.kSurface)
             )
-            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous)
-                    .stroke(.white.opacity(selected ? 0.9 : 0), lineWidth: 2.5)
+                    .stroke(selected ? tint : Color.kBorder, lineWidth: 1)
             )
-            .kShadowMedium()
             .scaleEffect(selected ? 1.01 : 1)
             .animation(KAnimation.quick, value: selected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
     }
 
     private var domainStep: some View {
@@ -382,13 +380,13 @@ struct SATRushView: View {
                 Button { rush.selectAllDomains(); Haptics.light() } label: {
                     Text("Select all")
                         .font(.kSubheadline.weight(.semibold))
-                        .foregroundStyle(.pink)
+                        .foregroundStyle(Color.kPink)
                 }
                 .buttonStyle(.plain)
                 Button { rush.clearDomains(); Haptics.light() } label: {
                     Text("Clear")
                         .font(.kSubheadline.weight(.semibold))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Color.kRed)
                 }
                 .buttonStyle(.plain)
                 Spacer()
@@ -424,10 +422,10 @@ struct SATRushView: View {
                 HStack {
                     Text(domain.name)
                         .font(.kHeadline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(selected ? Color.white : tint)
                     Spacer()
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(.white.opacity(selected ? 1 : 0.65))
+                        .foregroundStyle(selected ? Color.white : Color.kTextTertiary)
                 }
             }
             .buttonStyle(.plain)
@@ -444,19 +442,18 @@ struct SATRushView: View {
             } else {
                 Text(domain.skills.prefix(3).map(\.name).joined(separator: " · "))
                     .font(.kCaption2)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Color.kTextSecondary)
                     .lineLimit(1)
             }
         }
         .padding(Spacing.md)
         .background(
-            LinearGradient(colors: [tint, tint.lightened(by: 0.18)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
+                .fill(selected ? tint : Color.kSurface)
         )
-        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                .stroke(.white.opacity(selected ? 0.9 : 0), lineWidth: 2)
+                .stroke(selected ? tint : Color.kBorder, lineWidth: 1)
         )
     }
 
@@ -477,11 +474,11 @@ struct SATRushView: View {
                     HStack(spacing: Spacing.sm) {
                         Image(systemName: Self.difficultyIcon(difficulty.code))
                             .font(.headline)
-                            .foregroundStyle(selected ? .white : tint)
+                            .foregroundStyle(selected ? tint : .white)
                             .frame(width: 44, height: 44)
                             .background(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(selected ? Color.white.opacity(0.22) : tint.opacity(0.15))
+                                    .fill(selected ? Color.white : tint)
                             )
                         Text(difficulty.label)
                             .font(.kHeadline)
@@ -493,30 +490,27 @@ struct SATRushView: View {
                     .padding(Spacing.md)
                     .background(
                         RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                            .fill(selected
-                                  ? AnyShapeStyle(LinearGradient(colors: [tint, tint.lightened(by: 0.18)],
-                                                                 startPoint: .leading, endPoint: .trailing))
-                                  : AnyShapeStyle(Color.kSurface))
+                            .fill(selected ? tint : Color.kSurface)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                            .stroke(selected ? .clear : tint.opacity(0.4), lineWidth: 1.5)
+                            .stroke(selected ? tint : Color.kBorder, lineWidth: 1)
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
             }
 
             SnapSlider(title: "How many questions?",
                        options: Self.countOptions,
                        value: rush.questionCount,
-                       tint: .teal,
+                       tint: .kTeal,
                        format: { "\($0)" }) { rush.questionCount = $0 }
                 .padding(.top, Spacing.xs)
 
             SnapSlider(title: "How long per question?",
                        options: Self.timeOptions,
                        value: rush.timeLimit,
-                       tint: .orange,
+                       tint: .kOrange,
                        format: Self.timeLabel) { rush.timeLimit = $0 }
                 .padding(.top, Spacing.xs)
 
@@ -545,18 +539,17 @@ struct SATRushView: View {
                 }
                 Haptics.medium()
             } label: {
-                Text(wizardStep == 3 ? "Start Rush" : "Next")
+                Text(wizardStep == 3 ? "Start rush" : "Next")
                     .font(.kBodyBold)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(LinearGradient(colors: [stepTint, stepTint.lightened(by: 0.18)],
-                                                 startPoint: .leading, endPoint: .trailing))
+                            .fill(stepTint)
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KPressStyle())
             .disabled(!canAdvance)
             .opacity(canAdvance ? 1 : 0.4)
         }
@@ -574,36 +567,17 @@ struct SATRushView: View {
     }
 
     // MARK: - Wizard palette
-    // Each subject and step reads in its own colour so the flow feels as
-    // vivid as onboarding — Math green, Reading & Writing blue, and a
-    // distinct "Next" tint per step (never the shared purple gradient).
+    // Each subject and step reads in its own tone: Math green, Reading and
+    // Writing blue, and a distinct "Next" tone per step.
 
-    private static let mathTint = Color(red: 0.22, green: 0.65, blue: 0.45)     // green
-    private static let englishTint = Color(red: 0.30, green: 0.51, blue: 0.94)  // blue
+    private static var mathTint: Color { .kGreen }
+    private static var englishTint: Color { .kBlue }
 
-    /// One colour per topic card (Algebra, Advanced Math, …).
-    private static let cardPalette: [Color] = [
-        Color(red: 0.36, green: 0.42, blue: 0.95),  // indigo
-        Color(red: 0.95, green: 0.45, blue: 0.35),  // coral
-        Color(red: 0.20, green: 0.68, blue: 0.55),  // teal-green
-        Color(red: 0.85, green: 0.35, blue: 0.62),  // magenta
-        Color(red: 0.95, green: 0.62, blue: 0.20),  // amber
-        Color(red: 0.30, green: 0.70, blue: 0.78)   // cyan
-    ]
+    /// One tone per topic card (Algebra, Advanced Math, …).
+    private static var cardPalette: [Color] { Color.kTonePalette }
 
-    /// A larger, distinct set for the individual skill chips.
-    private static let chipPalette: [Color] = [
-        Color(red: 0.36, green: 0.42, blue: 0.95),  // indigo
-        Color(red: 0.95, green: 0.45, blue: 0.35),  // coral
-        Color(red: 0.20, green: 0.68, blue: 0.55),  // teal-green
-        Color(red: 0.85, green: 0.35, blue: 0.62),  // magenta
-        Color(red: 0.95, green: 0.62, blue: 0.20),  // amber
-        Color(red: 0.30, green: 0.70, blue: 0.78),  // cyan
-        Color(red: 0.55, green: 0.40, blue: 0.88),  // purple
-        Color(red: 0.90, green: 0.30, blue: 0.45),  // rose
-        Color(red: 0.40, green: 0.62, blue: 0.30),  // moss
-        Color(red: 0.20, green: 0.55, blue: 0.90)   // blue
-    ]
+    /// Tones for the individual skill chips.
+    private static var chipPalette: [Color] { Color.kTonePalette }
 
     /// How many questions a rush runs for.
     private static let countOptions = [10, 15, 20]
@@ -629,8 +603,8 @@ struct SATRushView: View {
     private var stepTint: Color {
         switch wizardStep {
         case 1: return subjectTint   // green or blue, matching the picked subject
-        case 2: return .teal
-        default: return .pink
+        case 2: return .kTeal
+        default: return .kPink
         }
     }
 
@@ -662,19 +636,18 @@ struct SATRushView: View {
                     GeometryReader { geo in
                         let total = CGFloat(max(1, rush.questions.count))
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.kBorder.opacity(0.5))
+                            Capsule().fill(Color.kSurfaceElevated)
                             if rush.checkedCurrent {
                                 // Between questions: teal shows overall progress / points.
                                 Capsule()
-                                    .fill(LinearGradient(colors: [.teal, Color.teal.lightened(by: 0.2)],
-                                                         startPoint: .leading, endPoint: .trailing))
+                                    .fill(Color.kTeal)
                                     .frame(width: geo.size.width * CGFloat(rush.answered) / total)
                                     .animation(KAnimation.standard, value: rush.answered)
                             } else {
                                 // While answering: orange counts the time down.
                                 let timeFraction = rush.timeLimit > 0 ? CGFloat(remaining) / CGFloat(rush.timeLimit) : 0
                                 Capsule()
-                                    .fill(Color.orange)
+                                    .fill(Color.kOrange)
                                     .frame(width: geo.size.width * timeFraction)
                                     .animation(.linear(duration: 0.9), value: rush.questionElapsed)
                             }
@@ -693,7 +666,7 @@ struct SATRushView: View {
 
                     Text(String(format: "%d:%02d", remaining / 60, remaining % 60))
                         .font(.kCaption.monospacedDigit())
-                        .foregroundStyle(remaining <= 10 ? Color.kError : Color.orange)
+                        .foregroundStyle(remaining <= 10 ? Color.kError : Color.kOrange)
                 }
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.xs)
@@ -728,15 +701,10 @@ struct SATRushView: View {
                         .padding(.vertical, 16)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(rush.checkedCurrent
-                                      ? AnyShapeStyle(LinearGradient(colors: [Color(red: 0.85, green: 0.24, blue: 0.52),
-                                                                              Color(red: 0.96, green: 0.44, blue: 0.66)],
-                                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                                      : AnyShapeStyle(LinearGradient(colors: [Color.kSuccess, Color.kSuccess.lightened(by: 0.18)],
-                                                                     startPoint: .leading, endPoint: .trailing)))
+                                .fill(rush.checkedCurrent ? Color.kPink : Color.kGreen)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
                 .disabled(disabled)
                 .opacity(disabled ? 0.4 : 1)
                 .padding(.horizontal, Spacing.md)
@@ -754,21 +722,23 @@ struct SATRushView: View {
                     .font(.kCaption2.weight(.semibold))
                     .foregroundStyle(Color.kAccent)
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(Color.kAccent.opacity(0.12)))
+                    .background(Capsule().fill(Color.kSurfaceElevated))
+                    .overlay(Capsule().stroke(Color.kBorder, lineWidth: 1))
             }
             if let label = SATCatalog.difficultyLabels[question.difficulty] {
                 Text(label)
                     .font(.kCaption2.weight(.semibold))
                     .foregroundStyle(Color.kTextSecondary)
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(Color.kBorder.opacity(0.4)))
+                    .background(Capsule().fill(Color.kSurfaceElevated))
+                    .overlay(Capsule().stroke(Color.kBorder, lineWidth: 1))
             }
         }
 
         if !question.paragraph.isEmpty {
             HTMLContentView(html: question.paragraph, fontSize: 15)
                 .padding(Spacing.sm)
-                .kGlassEffect(cornerRadius: CornerRadius.md)
+                .kPanel(cornerRadius: CornerRadius.md)
         }
 
         HTMLContentView(html: question.stem, fontSize: 17)
@@ -814,7 +784,11 @@ struct SATRushView: View {
             .padding(Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                    .fill((rush.lastCorrect ? Color.kSuccess : Color.kError).opacity(0.08))
+                    .fill(Color.kSurface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
+                    .stroke(rush.lastCorrect ? Color.kSuccess : Color.kError, lineWidth: 1)
             )
         }
     }
@@ -855,7 +829,7 @@ struct SATRushView: View {
             .padding(Spacing.sm)
             .background(
                 RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                    .fill(revealed ? revealTint : selected ? Color.kAccent.opacity(0.1) : Color.kSurface)
+                    .fill(revealed ? revealTint : Color.kSurface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
@@ -871,7 +845,7 @@ struct SATRushView: View {
         VStack(spacing: Spacing.md) {
             Image(systemName: "tray")
                 .font(.system(size: 36))
-                .foregroundStyle(Color.kAccent.opacity(0.7))
+                .foregroundStyle(Color.kAccent)
             Text("No questions matched those filters.")
                 .font(.kHeadline)
                 .foregroundStyle(Color.kTextPrimary)
@@ -905,14 +879,14 @@ struct SATRushCelebrationView: View {
     let onAgain: () -> Void
     let onExit: () -> Void
 
-    // Solid, vivid palette — mirrors the setup wizard cards (no gradients).
-    private static let indigo = Color(red: 0.36, green: 0.42, blue: 0.95)
-    private static let coral = Color(red: 0.95, green: 0.45, blue: 0.35)
-    private static let tealGreen = Color(red: 0.20, green: 0.68, blue: 0.55)
-    private static let magenta = Color(red: 0.85, green: 0.35, blue: 0.62)
-    private static let amber = Color(red: 0.95, green: 0.62, blue: 0.20)
-    private static let cyan = Color(red: 0.30, green: 0.70, blue: 0.78)
-    private static let pink = Color(red: 0.93, green: 0.28, blue: 0.55)
+    // Solid tones, one per stat so neighbours never match.
+    private static var indigo: Color { .kBlue }
+    private static var coral: Color { .kRed }
+    private static var tealGreen: Color { .kGreen }
+    private static var magenta: Color { .kPink }
+    private static var amber: Color { .kAmber }
+    private static var cyan: Color { .kTeal }
+    private static var pink: Color { .kPink }
 
     var body: some View {
         ScrollView {
@@ -925,13 +899,13 @@ struct SATRushCelebrationView: View {
 
                 Text("Rush complete!")
                     .font(.kLargeTitle)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.kTextPrimary)
 
                 Text(rush.answered > 0
                      ? "You answered \(rush.answered) question\(rush.answered == 1 ? "" : "s"). Keep the streak going!"
                      : "You didn't answer any questions this time.")
                     .font(.kSubheadline)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Color.kTextSecondary)
                     .multilineTextAlignment(.center)
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: Spacing.sm) {
@@ -961,7 +935,7 @@ struct SATRushCelebrationView: View {
                                     Spacer()
                                     Text("\(bucket.correct)/\(bucket.answered) · \(percent)%")
                                         .font(.kCaption)
-                                        .foregroundStyle(.white.opacity(0.8))
+                                        .foregroundStyle(.white)
                                 }
                                 GeometryReader { geo in
                                     ZStack(alignment: .leading) {
@@ -993,7 +967,7 @@ struct SATRushCelebrationView: View {
                                 .fill(Self.pink)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
 
                 Button { onExit() } label: {
                     Text("Back to SAT home")
@@ -1006,7 +980,7 @@ struct SATRushCelebrationView: View {
                                 .fill(Self.tealGreen)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
             }
             .padding(Spacing.md)
         }
@@ -1030,7 +1004,7 @@ struct SATRushCelebrationView: View {
                 .minimumScaleFactor(0.7)
             Text(label)
                 .font(.kCaption2)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.md)
@@ -1108,16 +1082,18 @@ struct FlowLayoutChips: View {
                 Button {
                     onTap(item.code)
                 } label: {
+                    // Chips sit on a tone-filled card: selected chips are
+                    // white with their own tone text, the rest are outlined.
                     Text(item.label)
-                        .font(.kCaption)
-                        .foregroundStyle(.white)
+                        .font(.kCaption.weight(item.selected ? .semibold : .regular))
+                        .foregroundStyle(item.selected ? item.color : .white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(item.color.opacity(item.selected ? 1 : 0.55)))
-                        .overlay(Capsule().stroke(.white.opacity(item.selected ? 0.95 : 0), lineWidth: 1.5))
+                        .background(Capsule().fill(item.selected ? Color.white : Color.clear))
+                        .overlay(Capsule().stroke(Color.white, lineWidth: 1))
                         .lineLimit(1)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
             }
         }
     }

@@ -24,20 +24,20 @@ struct DeleteAccountPopup: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.65)
+            Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture { if stage != .deleting { onClose() } }
 
             card
                 .padding(Spacing.lg)
-                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurfaceElevated))
+                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurface))
                 .overlay(
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(Color.kError.opacity(0.35), lineWidth: 1)
+                        .stroke(Color.kBorder, lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.45), radius: 26, x: 0, y: 14)
+                .shadow(color: Color.black.opacity(0.45), radius: 16, x: 0, y: 12)
                 .padding(.horizontal, Spacing.lg)
-                .transition(.scale(scale: 0.9).combined(with: .opacity))
+                .transition(.scale(scale: 0.97).combined(with: .opacity))
         }
         .animation(KAnimation.standard, value: stage)
     }
@@ -203,11 +203,11 @@ struct DeleteAccountPopup: View {
     private var warningIcon: some View {
         ZStack {
             Circle()
-                .fill(Color.kError.opacity(0.15))
+                .fill(Color.kError)
                 .frame(width: 64, height: 64)
             Image(systemName: "person.crop.circle.badge.xmark")
                 .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(Color.kError)
+                .foregroundStyle(.white)
         }
     }
 

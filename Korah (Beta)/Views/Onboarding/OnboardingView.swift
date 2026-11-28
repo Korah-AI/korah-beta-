@@ -1,8 +1,7 @@
 import SwiftUI
 
 // MARK: - Onboarding (first launch, runs once, before login/signup)
-// Slideshow of near-full-screen cards: each card has a solid two-tone tinted
-// hero (same language as SATGradientCard headers — no fade-to-clear washes)
+// Slideshow of near-full-screen cards: each card has a solid tone hero
 // with a Korah logo watermarked in the corner (a different logo per page)
 // and a white "mini UI" demo panel animating in the middle. The card body
 // holds the title, description, inline inputs, and a solid tint button.
@@ -31,7 +30,7 @@ struct OnboardingView: View {
     /// One color per slide, matching each page's tint, so the progress dots
     /// read as a little rainbow rather than a row of identical pills.
     private let pageTints: [Color] = [
-        .kAccent, .teal, .orange, .kSuccess, .pink, .blue, .kAccentLight, .kGold
+        .kAccent, .kTeal, .kOrange, .kSuccess, .kPink, .kBlue, .kTeal, .kGold
     ]
 
     // Collected data
@@ -182,7 +181,7 @@ struct OnboardingView: View {
 
     private var datePage: some View {
         OnboardingPage(
-            tint: .teal, logo: "newlogo2",
+            tint: .kTeal, logo: "newlogo2",
             title: "When are you taking the SAT?",
             description: "We'll count down with you and pace your practice around it.",
             primaryTitle: "Continue",
@@ -199,7 +198,7 @@ struct OnboardingView: View {
                     let label = idx < examDates.count
                         ? examDates[idx].formatted(.dateTime.month(.abbreviated).day().year())
                         : "Not sure yet"
-                    SelectableChip(label: label, selected: dateChoice == idx, tint: .teal) {
+                    SelectableChip(label: label, selected: dateChoice == idx, tint: .kTeal) {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                             dateChoice = idx
                         }
@@ -211,13 +210,13 @@ struct OnboardingView: View {
 
     private var currentScorePage: some View {
         OnboardingPage(
-            tint: .orange, logo: "newlogo3",
+            tint: .kOrange, logo: "newlogo3",
             title: "Where are you starting from?",
             description: "Your latest real or practice test score. Rough guesses are fine.",
             primaryTitle: "Continue", primaryAction: next,
             demo: {
                 ScoreMeterDemo(eyebrow: "Your starting score", total: currentTotal,
-                               tint: .orange)
+                               tint: .kOrange)
             },
             controls: {
                 VStack(spacing: Spacing.sm) {
@@ -226,11 +225,11 @@ struct OnboardingView: View {
                             .font(.kSubheadline)
                             .foregroundStyle(Color.cardInk)
                     }
-                    .tint(.orange)
+                    .tint(.kOrange)
 
                     if hasTakenTest {
-                        ScoreSliderRow(label: "Math", tint: .orange, value: $currentMath)
-                        ScoreSliderRow(label: "Reading & Writing", tint: .orange,
+                        ScoreSliderRow(label: "Math", tint: .kOrange, value: $currentMath)
+                        ScoreSliderRow(label: "Reading & Writing", tint: .kOrange,
                                        value: $currentRW)
                     }
                 }
@@ -260,7 +259,7 @@ struct OnboardingView: View {
 
     private var rushPage: some View {
         OnboardingPage(
-            tint: .pink, logo: "newlogo10",
+            tint: .kPink, logo: "newlogo10",
             title: "Race the clock in Practice Rush",
             description: "Quick-fire rounds of real SAT questions. Beat the timer, build streaks, and earn XP.",
             primaryTitle: "Continue", primaryAction: next
@@ -271,7 +270,7 @@ struct OnboardingView: View {
 
     private var bankPage: some View {
         OnboardingPage(
-            tint: .blue, logo: "newlogo11",
+            tint: .kBlue, logo: "newlogo11",
             title: "Every question, one bank",
             description: "Thousands of real SAT questions, filterable by section, skill, and difficulty, with your saved and missed lists.",
             primaryTitle: "Continue", primaryAction: next
@@ -282,7 +281,7 @@ struct OnboardingView: View {
 
     private var chatPage: some View {
         OnboardingPage(
-            tint: Color.kAccentLight, logo: "newlogo12",
+            tint: Color.kTeal, logo: "newlogo12",
             title: "Stuck? Ask Korah",
             description: "Your AI tutor breaks down any question step by step, whenever you need it.",
             primaryTitle: "Continue", primaryAction: next
@@ -345,7 +344,7 @@ private struct WelcomeHeroCard: View {
                                 .fill(Color.kAccent)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
                 .padding(.top, Spacing.xs)
             }
             .padding(Spacing.xl)
@@ -358,7 +357,6 @@ private struct WelcomeHeroCard: View {
                 RoundedRectangle(cornerRadius: 32, style: .continuous)
                     .stroke(Color.cardStroke, lineWidth: 1)
             )
-            .kShadowMedium()
 
             Spacer(minLength: 0)
         }
@@ -399,10 +397,9 @@ private struct OnboardingPage<Demo: View, Controls: View>: View {
             Spacer(minLength: 0)
 
             VStack(spacing: 0) {
-                // Tinted hero (two-tone, like SATGradientCard headers), now
-                // sized to the demo so the card floats in the center instead of
-                // stretching to fill the whole screen. This page's Korah logo
-                // sits behind it as a faint watermark.
+                // Solid tone hero, sized to the demo so the card floats in the
+                // center instead of stretching to fill the whole screen. This
+                // page's Korah logo sits behind it as a faint watermark.
                 demo
                     .frame(maxWidth: 340)
                     .padding(.horizontal, Spacing.lg)
@@ -410,8 +407,7 @@ private struct OnboardingPage<Demo: View, Controls: View>: View {
                     .frame(maxWidth: .infinity)
                     .background(
                         ZStack {
-                            LinearGradient(colors: [tint, tint.lightened(by: 0.18)],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                            tint
 
                             Image(logo)
                                 .resizable()
@@ -452,7 +448,7 @@ private struct OnboardingPage<Demo: View, Controls: View>: View {
                                     .fill(tint)
                             )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(KPressStyle())
                     .disabled(primaryDisabled)
                     .opacity(primaryDisabled ? 0.4 : 1)
                     .padding(.top, Spacing.xs)
@@ -466,7 +462,6 @@ private struct OnboardingPage<Demo: View, Controls: View>: View {
                 RoundedRectangle(cornerRadius: 32, style: .continuous)
                     .stroke(Color.cardStroke, lineWidth: 1)
             )
-            .kShadowMedium()
 
             Spacer(minLength: 0)
         }
@@ -563,26 +558,25 @@ private struct ScoreSliderRow: View {
 }
 
 // MARK: - Demo palette & surfaces
-// Demos render on solid WHITE panels sitting on the bright tinted hero,
-// regardless of app theme — so they use fixed light-mode ink colors.
+// Demos render on solid white panels sitting on the tone hero, regardless of
+// app theme, so they use fixed light-mode neutrals and tones.
 
 private extension Color {
-    // Onboarding cards float on the galaxy background, so they use the shared
-    // fixed grey card palette (same one the login/signup bento uses) rather
-    // than the theme's translucent purple glass.
+    // Onboarding cards float on the star background and use the shared card
+    // tokens (same ones the login/signup bento uses).
     static let cardSurface = Color.kCardGrey
     static let cardRaised = Color.kCardGreyRaised
     static let cardStroke = Color.kCardGreyStroke
     static let cardInk = Color.kCardInk
     static let cardInkSoft = Color.kCardInkSoft
 
-    static let demoInk = Color(red: 0.10, green: 0.04, blue: 0.24)      // dark purple text
-    static let demoInkSoft = Color(red: 0.35, green: 0.29, blue: 0.48)  // muted text
-    static let demoRow = Color(red: 0.96, green: 0.95, blue: 0.99)      // light row fill
-    static let demoTrack = Color(red: 0.91, green: 0.90, blue: 0.95)    // bar tracks
-    static let demoGreen = Color(red: 0.024, green: 0.588, blue: 0.412) // #059669
-    static let demoGold = Color(red: 0.851, green: 0.541, blue: 0.024)  // #d97706
-    static let demoPurple = Color(red: 0.486, green: 0.227, blue: 0.929) // #7c3aed
+    static let demoInk = Color.Light.textPrimary         // #09090b
+    static let demoInkSoft = Color.Light.textSecondary   // #6c6c76
+    static let demoRow = Color.Light.surfaceElevated     // #f4f4f5
+    static let demoTrack = Color.Light.border            // #e4e4e7
+    static let demoGreen = Color.Light.success           // #16a34a
+    static let demoGold = Color.Light.warning            // #d97706
+    static let demoPurple = Color.Light.accent           // #2563eb, blue replaces the old purple
 }
 
 private extension View {
@@ -593,7 +587,6 @@ private extension View {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(Color.white)
             )
-            .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 8)
     }
 
     /// Label above each mini UI. Sentence case in the app's own type, not the
@@ -607,9 +600,8 @@ private extension View {
 
 // MARK: - Page demos
 
-/// App icon with twinkling sparkles and a soft pulse, straight on the hero.
+/// App icon with sparkles that pop in once, straight on the hero.
 private struct WelcomeDemo: View {
-    @State private var pulse = false
     @State private var twinkle = false
 
     private let sparkles: [(x: CGFloat, y: CGFloat, size: CGFloat)] = [
@@ -627,9 +619,7 @@ private struct WelcomeDemo: View {
                     .opacity(twinkle ? 1 : 0.2)
                     .scaleEffect(twinkle ? 1 : 0.6)
                     .animation(
-                        .easeInOut(duration: 0.9)
-                            .repeatForever(autoreverses: true)
-                            .delay(Double(i) * 0.22),
+                        KAnimation.standard.delay(Double(i) * 0.08),
                         value: twinkle
                     )
             }
@@ -639,13 +629,8 @@ private struct WelcomeDemo: View {
                 .scaledToFit()
                 .frame(width: 116, height: 116)
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                .shadow(color: .black.opacity(0.25), radius: 18, x: 0, y: 10)
-                .scaleEffect(pulse ? 1.06 : 1)
-                .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true),
-                           value: pulse)
         }
         .onAppear {
-            pulse = true
             twinkle = true
         }
     }
@@ -663,7 +648,7 @@ private struct CountdownDemo: View {
                     .font(.system(size: 12, weight: .bold))
                 Text("Test day countdown")
             }
-            .demoEyebrow(.teal)
+            .demoEyebrow(.kTeal)
 
             Text(days.map(String.init) ?? "—")
                 .font(.jakarta(48).weight(.bold))
@@ -679,7 +664,7 @@ private struct CountdownDemo: View {
             if let dateLabel {
                 Text(dateLabel)
                     .font(.kCaption)
-                    .foregroundStyle(.teal)
+                    .foregroundStyle(Color.kTeal)
                     .padding(.top, 2)
                     .transition(.opacity)
             }
@@ -764,7 +749,7 @@ private struct GoalDemo: View {
                     .foregroundStyle(Color.demoGreen)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(Capsule().fill(Color.demoGreen.opacity(0.12)))
+                    .background(Capsule().fill(Color.demoRow))
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.25), value: goal)
             } else {
@@ -810,7 +795,7 @@ private struct RushDemo: View {
                         .font(.system(size: 12, weight: .bold))
                     Text("Practice Rush")
                 }
-                .demoEyebrow(.pink)
+                .demoEyebrow(.kPink)
                 Spacer()
                 Text("0:12")
                     .font(.kCaption.weight(.bold))
@@ -822,7 +807,7 @@ private struct RushDemo: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.demoTrack)
                     Capsule()
-                        .fill(Color.pink)
+                        .fill(Color.kPink)
                         .frame(width: geo.size.width * timeLeft)
                 }
             }
@@ -915,17 +900,16 @@ private struct BankDemo: View {
                     .font(.system(size: 12, weight: .bold))
                 Text("Question Bank")
             }
-            .demoEyebrow(.blue)
+            .demoEyebrow(Color.demoPurple)
 
             HStack(spacing: 6) {
                 ForEach(chips.indices, id: \.self) { i in
                     Text(chips[i])
                         .font(.kCaption2.weight(.semibold))
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(Color.blue.opacity(0.12)))
-                        .overlay(Capsule().stroke(Color.blue.opacity(0.35), lineWidth: 1))
+                        .background(Capsule().fill(Color.demoPurple))
                         .scaleEffect(chipsShown > i ? 1 : 0.5)
                         .opacity(chipsShown > i ? 1 : 0)
                 }
@@ -1084,7 +1068,7 @@ private struct ChatDemo: View {
 
 /// A bright band sweeping across faint text, masked to the glyphs — the same
 /// "Korah is thinking" treatment the real chat uses instead of bouncing dots.
-/// The base sits dim so the sweeping purple highlight clearly pops as it moves.
+/// The base sits dim so the sweeping blue highlight clearly pops as it moves.
 private struct ThinkingShimmer: View {
     let text: String
     @State private var phase: CGFloat = -1

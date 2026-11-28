@@ -117,7 +117,7 @@ struct SignupView: View {
                             Button(action: handleSignup) {
                                 Group {
                                     if authManager.isLoading {
-                                        ProgressView().tint(.white)
+                                        ProgressView().tint(Color.kBackground)
                                     } else {
                                         Text("Create Account")
                                     }
@@ -126,10 +126,10 @@ struct SignupView: View {
                                 .frame(height: 60)
                                 .background(Color.kCardInk)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.kBackground)
                                 .font(.system(size: 18, weight: .medium))
                             }
-                            .buttonStyle(BentoGlowingButtonStyle())
+                            .buttonStyle(KPressStyle())
                             .disabled(!isFormValid || authManager.isLoading)
                             
                             Button(action: handleGoogleSignIn) {
@@ -142,9 +142,10 @@ struct SignupView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.kCardInk.opacity(0.88))
+                                .background(Color.kCardGreyRaised)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.kCardGreyStroke, lineWidth: 1))
+                                .foregroundStyle(Color.kCardInk)
                                 .font(.system(size: 18, weight: .medium))
                             }
                             .disabled(authManager.isLoading)
@@ -159,9 +160,10 @@ struct SignupView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.kCardInk.opacity(0.88))
+                                .background(Color.kCardGreyRaised)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.kCardGreyStroke, lineWidth: 1))
+                                .foregroundStyle(Color.kCardInk)
                                 .font(.system(size: 18, weight: .medium))
                             }
                             .disabled(authManager.isLoading)
@@ -255,9 +257,9 @@ private struct BentoInputField: View {
         ZStack(alignment: .trailing) {
             Group {
                 if isSecure {
-                    SecureField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kCardInkSoft.opacity(0.6)))
+                    SecureField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kTextTertiary))
                 } else {
-                    TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kCardInkSoft.opacity(0.6)))
+                    TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kTextTertiary))
                         .textInputAutocapitalization(placeholder.contains("Name") ? .words : .never)
                         .keyboardType(placeholder.contains("Email") ? .emailAddress : .default)
                         .autocorrectionDisabled()
@@ -273,7 +275,7 @@ private struct BentoInputField: View {
             
             if showHelpIcon {
                 Image(systemName: "questionmark.circle.fill")
-                    .foregroundStyle(Color.kCardInkSoft.opacity(0.45))
+                    .foregroundStyle(Color.kTextTertiary)
                     .padding(.trailing, 14)
                     .font(.system(size: 16))
             }

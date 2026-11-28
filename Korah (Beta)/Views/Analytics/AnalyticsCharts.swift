@@ -60,7 +60,7 @@ struct AnalyticsTrendChart: View {
         }
         .chartYAxis {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine().foregroundStyle(Color.kBorder.opacity(0.35))
+                AxisGridLine().foregroundStyle(Color.kBorder)
                 AxisValueLabel()
                     .font(.caption2)
                     .foregroundStyle(Color.kTextTertiary)
@@ -91,7 +91,7 @@ struct AnalyticsTimeDonut: View {
             ZStack {
                 if visible.isEmpty {
                     Circle()
-                        .stroke(Color.kBorder.opacity(0.5), lineWidth: 14)
+                        .stroke(Color.kSurfaceElevated, lineWidth: 14)
                         .frame(width: 120, height: 120)
                 } else {
                     Chart(visible) { slice in
@@ -148,7 +148,7 @@ struct AnalyticsAccuracyBar: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.kBorder.opacity(0.5))
+                Capsule().fill(Color.kSurfaceElevated)
                 Capsule()
                     .fill(tint)
                     .frame(width: max(6, geo.size.width * min(1, max(0, fraction))))
@@ -183,7 +183,7 @@ struct AnalyticsHeatmap: View {
                 Text("Less")
                 ForEach([0.0, 0.33, 0.66, 1.0], id: \.self) { level in
                     RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(level == 0 ? Color.kBorder.opacity(0.4) : Color.kSuccess.opacity(0.25 + level * 0.75))
+                        .fill(level == 0 ? Color.kSurfaceElevated : Color.kSuccess.opacity(0.25 + level * 0.75))
                         .frame(width: 10, height: 10)
                 }
                 Text("More")
@@ -196,7 +196,7 @@ struct AnalyticsHeatmap: View {
 
     private func cellColor(_ count: Int?) -> Color {
         guard let count else { return Color.clear }
-        guard count > 0, maxCount > 0 else { return Color.kBorder.opacity(0.4) }
+        guard count > 0, maxCount > 0 else { return Color.kSurfaceElevated }
         let level = Double(count) / Double(maxCount)
         return Color.kSuccess.opacity(0.25 + level * 0.75)
     }
@@ -236,11 +236,11 @@ struct AnalyticsQuadrantTile: View {
         .padding(Spacing.sm)
         .background(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .fill(tint.opacity(0.12))
+                .fill(Color.kSurfaceElevated)
         )
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .stroke(tint.opacity(0.28), lineWidth: 1)
+                .stroke(Color.kBorder, lineWidth: 1)
         )
     }
 }

@@ -41,7 +41,6 @@ struct LaunchAnimationView: View {
                     .scaledToFit()
                     .frame(width: 88, height: 88)
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .kShadowGlow()
                     .offset(x: slid ? iconSlide : 0)
 
                 Text("Korah AI")

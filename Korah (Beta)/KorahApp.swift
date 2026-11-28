@@ -141,16 +141,20 @@ struct KorahApp: App {
         }
     }
     
-    /// Configures the tab bar's tinted (selected item) color via the UIKit
-    /// appearance proxy. This runs in `init()`, before any `UITabBar` is
-    /// created, so the tint is correct on the very first render. Relying on
-    /// SwiftUI's `.tint()` alone left the tab bar untinted on cold launch and
-    /// only correct after backgrounding/foregrounding forced a rebuild.
+    /// Configures the tab bar label colours via the UIKit appearance proxy.
+    /// This runs in `init()`, before any `UITabBar` is created, so the colours
+    /// are correct on the very first render. Relying on SwiftUI's `.tint()`
+    /// alone left the tab bar untinted on cold launch and only correct after
+    /// backgrounding/foregrounding forced a rebuild.
+    ///
+    /// Icons carry their own tone (see `MainTabView.tabIcon`), so the selected
+    /// label is primary text and the rest are secondary text. The default
+    /// background keeps the system Liquid Glass bar.
     private func setupTabBarAppearance() {
-        // `Color.kTabBarSelected` is backed by a dynamic UIColor (see
-        // Color.adaptive), so this bridges back to a dynamic UIColor that
-        // stays correct in light/dark rather than being frozen at init() time.
-        let accent = UIColor(Color.kTabBarSelected)
+        // The tokens are backed by dynamic UIColors (see Color.adaptive), so
+        // these stay correct in light/dark rather than freezing at init().
+        let selected = UIColor(Color.kTextPrimary)
+        let normal = UIColor(Color.kTextSecondary)
 
         let appearance = UITabBarAppearance()
         appearance.configureWithDefaultBackground()
@@ -160,8 +164,8 @@ struct KorahApp: App {
             appearance.inlineLayoutAppearance,
             appearance.compactInlineLayoutAppearance
         ] {
-            itemAppearance.selected.iconColor = accent
-            itemAppearance.selected.titleTextAttributes = [.foregroundColor: accent]
+            itemAppearance.selected.titleTextAttributes = [.foregroundColor: selected]
+            itemAppearance.normal.titleTextAttributes = [.foregroundColor: normal]
         }
 
         UITabBar.appearance().standardAppearance = appearance

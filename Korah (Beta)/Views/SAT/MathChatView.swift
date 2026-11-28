@@ -252,10 +252,10 @@ struct MathChatView: View {
                 .padding(.horizontal, Spacing.sm)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
-                .background(Capsule().fill(Color.kAccent.opacity(0.08)))
-                .overlay(Capsule().stroke(Color.kAccent.opacity(0.25), lineWidth: 1))
+                .background(Capsule().fill(Color.kSurface))
+                .overlay(Capsule().stroke(Color.kBorder, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
     }
 
     @ViewBuilder
@@ -270,7 +270,7 @@ struct MathChatView: View {
                     .padding(.vertical, Spacing.xs)
                     .background(
                         RoundedRectangle(cornerRadius: CornerRadius.bubble, style: .continuous)
-                            .fill(LinearGradient.kPurpleGradient)
+                            .fill(Color.kAccent)
                     )
             }
             .padding(.horizontal, Spacing.md)
@@ -285,7 +285,7 @@ struct MathChatView: View {
                 }
                 .padding(Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .kGlassEffect(cornerRadius: CornerRadius.bubble)
+                .kPanel(cornerRadius: CornerRadius.bubble)
                 Spacer(minLength: 24)
             }
             .padding(.horizontal, Spacing.md)
@@ -316,7 +316,7 @@ struct MathChatView: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
-                    .background(Circle().fill(LinearGradient.kPurpleGradient))
+                    .background(Circle().fill(Color.kAccent))
             }
             .disabled(!model.isStreaming && model.input.trimmingCharacters(in: .whitespaces).isEmpty)
         }

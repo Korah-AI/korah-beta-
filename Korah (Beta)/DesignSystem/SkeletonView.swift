@@ -1,8 +1,9 @@
 import SwiftUI
 
 // MARK: - Skeleton loading placeholders
-// Shimmering placeholder shapes that mirror the target layout, used instead
-// of a bare spinner so loading states feel instant rather than blocking.
+// Static placeholder shapes that mirror the target layout, used instead of a
+// bare spinner so loading states feel instant rather than blocking. Flat
+// `kSurfaceElevated` blocks, no shimmer loop.
 
 struct SkeletonBox: View {
     var cornerRadius: CGFloat = CornerRadius.xs
@@ -10,35 +11,8 @@ struct SkeletonBox: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(Color.kTextTertiary.opacity(0.15))
+            .fill(Color.kSurfaceElevated)
             .frame(height: height)
-            .modifier(ShimmerEffect())
-    }
-}
-
-private struct ShimmerEffect: ViewModifier {
-    @State private var phase: CGFloat = -1
-
-    func body(content: Content) -> some View {
-        content
-            .overlay(
-                GeometryReader { geo in
-                    LinearGradient(
-                        colors: [.clear, Color.white.opacity(0.3), .clear],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                    .frame(width: geo.size.width * 0.6)
-                    .offset(x: phase * geo.size.width * 1.8)
-                }
-                .clipped()
-            )
-            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xs, style: .continuous))
-            .onAppear {
-                withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) {
-                    phase = 1
-                }
-            }
     }
 }
 
@@ -68,7 +42,7 @@ struct SATQuestionSkeleton: View {
                     SkeletonBox(height: 13).frame(width: 220)
                 }
                 .padding(Spacing.md)
-                .kGlassEffect(cornerRadius: CornerRadius.lg)
+                .kPanel(cornerRadius: CornerRadius.lg)
             }
 
             VStack(alignment: .leading, spacing: Spacing.xs) {

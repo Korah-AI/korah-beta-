@@ -66,13 +66,12 @@ struct MessageBubbleView: View {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(Color.kAccent)
             )
-            .kShadowAccent()
     }
     
     // MARK: - Assistant Bubble
     //
-    // Plain Markdown + KaTeX (matching the web app), rendered inside a glass
-    // card headed by the Korah brand mark and a violet "SAT Tutor" tag.
+    // Plain Markdown + KaTeX (matching the web app), rendered inside a flat
+    // card headed by the Korah brand mark and a blue "SAT Tutor" tag.
 
     private var assistantBubble: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -91,13 +90,12 @@ struct MessageBubbleView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             BubbleShape(isUser: false)
-                .fill(Color.kSurfaceElevated)
+                .fill(Color.kSurface)
         )
         .overlay(
             BubbleShape(isUser: false)
-                .stroke(SATAccent.violet.border, lineWidth: 1)
+                .stroke(Color.kBorder, lineWidth: 1)
         )
-        .kShadowSubtle()
     }
 
     private var assistantHeader: some View {

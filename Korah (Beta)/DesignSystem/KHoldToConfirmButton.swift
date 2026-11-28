@@ -50,7 +50,7 @@ struct KHoldToConfirmButton: View {
         }
         .frame(height: ComponentSize.Button.large)
         .clipShape(shape)
-        .overlay(shape.stroke(tint.opacity(0.55), lineWidth: 1))
+        .overlay(shape.stroke(tint, lineWidth: 1))
         .scaleEffect(isHolding ? 0.98 : 1)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHolding)
         .contentShape(shape)

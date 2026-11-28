@@ -106,7 +106,7 @@ struct SATHomeView: View {
                     .font(.kLargeTitle)
                     .foregroundStyle(Color.kTextPrimary)
                 (Text("\"\(dailyQuote.text)\" ").italic().foregroundColor(.kTextPrimary)
-                    + Text("— \(dailyQuote.author)").foregroundColor(.kTextTertiary))
+                    + Text("· \(dailyQuote.author)").foregroundColor(.kTextTertiary))
                     .font(.kSubheadline)
                     .padding(.top, 8)
             }
@@ -115,7 +115,6 @@ struct SATHomeView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 104, height: 104)
-                .shadow(color: Color.kGlow, radius: 10)
         }
         .padding(.top, Spacing.xs)
     }
@@ -126,7 +125,8 @@ struct SATHomeView: View {
         SATGradientCard(title: "Time left to SAT exam",
                         subtitle: examDate.formatted(.dateTime.weekday(.wide).month(.wide).day()),
                         systemImage: "calendar",
-                        tint: .kGold) {
+                        tint: .kAmber,
+                        filled: true) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
                 countdownUnit(countdown.days, "days")
                 countdownUnit(countdown.hours, "hrs", pad: true)
@@ -134,7 +134,7 @@ struct SATHomeView: View {
                 countdownUnit(countdown.seconds, "sec", pad: true)
             }
 
-            SATCardButton(title: "Start a practice set", tint: .kGold) {
+            SATCardButton(title: "Start a practice set", tint: .kAmber, onFill: true) {
                 path.append(HomeDestination.practice(PracticePlan(limit: 10, random: true)))
             }
         }
@@ -144,17 +144,17 @@ struct SATHomeView: View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             Text(pad ? String(format: "%02d", value) : "\(value)")
                 .font(.jakarta(34, relativeTo: .largeTitle).weight(.heavy))
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(.white)
                 .monospacedDigit()
             Text(label)
-                .font(.kCaption)
-                .foregroundStyle(Color.kTextTertiary)
+                .font(.kCaption.weight(.semibold))
+                .foregroundStyle(.white)
         }
     }
 
     // MARK: - Study plan
 
-    /// Filled hero card for the study planner. Before a plan exists it invites
+    /// Filled tone card for the study planner. Before a plan exists it invites
     /// you to create one; afterwards it flips to "Check out your study plan."
     private var studyPlanCard: some View {
         let hasPlan = planService.plan != nil
@@ -162,68 +162,53 @@ struct SATHomeView: View {
             path.append(hasPlan ? HomeDestination.plan : HomeDestination.planSetup)
             Haptics.medium()
         } label: {
-            ZStack(alignment: .topTrailing) {
-                Circle()
-                    .fill(Color.white.opacity(0.12))
-                    .frame(width: 140, height: 140)
-                    .offset(x: 40, y: -50)
-
-                VStack(spacing: Spacing.sm) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "calendar.badge.clock")
-                            .font(.caption2.weight(.bold))
-                        Text("STUDY PLAN")
-                            .font(.kCaption2.weight(.heavy))
-                            .kerning(1.2)
-                    }
-                    .foregroundStyle(Color.white.opacity(0.85))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Image("newlogo2")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 84, height: 84)
-                        .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
-
-                    Text(hasPlan ? "Check out your study plan." : "Create a study plan")
-                        .font(.kTitle.weight(.bold))
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-
-                    Text(hasPlan ? studyPlanSubtitle
-                                 : "Get a personalized plan built around your test date and skill level.")
-                        .font(.kSubheadline)
-                        .foregroundStyle(.white.opacity(0.9))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    HStack(spacing: 6) {
-                        Text(hasPlan ? "Open my study plan" : "Create my study plan")
-                        Image(systemName: "arrow.right")
-                            .font(.footnote.weight(.bold))
-                    }
-                    .font(.kSubheadline.weight(.bold))
-                    .foregroundStyle(Self.planIndigo)
-                    .padding(.horizontal, Spacing.lg)
-                    .padding(.vertical, 12)
-                    .background(Capsule().fill(.white))
-                    .padding(.top, Spacing.xs)
+            VStack(spacing: Spacing.sm) {
+                HStack(spacing: 6) {
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.caption.weight(.bold))
+                    Text("Study plan")
+                        .font(.kFootnote.weight(.bold))
                 }
-                .frame(maxWidth: .infinity)
-                .padding(Spacing.lg)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image("newlogo2")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 84, height: 84)
+
+                Text(hasPlan ? "Check out your study plan." : "Create a study plan")
+                    .font(.kTitle.weight(.bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+
+                Text(hasPlan ? studyPlanSubtitle
+                             : "Get a personalized plan built around your test date and skill level.")
+                    .font(.kSubheadline)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 6) {
+                    Text(hasPlan ? "Open my study plan" : "Create my study plan")
+                    Image(systemName: "arrow.right")
+                        .font(.footnote.weight(.bold))
+                }
+                .font(.kSubheadline.weight(.bold))
+                .foregroundStyle(Self.planTone)
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(.white))
+                .padding(.top, Spacing.xs)
             }
+            .frame(maxWidth: .infinity)
+            .padding(Spacing.lg)
             .background(
-                LinearGradient(colors: [Self.planIndigo, Self.planIndigo.lightened(by: 0.18)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous))
-            .overlay(
                 RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous)
-                    .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                    .fill(Self.planTone)
             )
-            .kShadowMedium()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
         .animation(KAnimation.quick, value: hasPlan)
     }
 
@@ -245,59 +230,59 @@ struct SATHomeView: View {
 
     private var statsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            sectionHeader("My Stats", systemImage: "chart.bar.fill", tint: .satStatBlue)
+            sectionHeader("My stats", systemImage: "chart.bar.fill", tint: .kBlue)
 
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.sm), GridItem(.flexible())],
                       spacing: Spacing.sm) {
-                statTile(label: "Questions Attempted",
+                statTile(label: "Questions attempted",
                          value: "\(totals.answered)",
                          icon: "checkmark.circle.fill",
-                         tint: .satStatBlue,
+                         tint: .kBlue,
                          caption: totals.answered > 0 ? nil : "Nothing yet",
                          hint: totals.answered > 0 ? "Review now →" : nil,
                          enabled: totals.answered > 0,
                          action: {
                             staging = SATStagingConfig(
-                                title: "Questions Attempted",
+                                title: "Questions attempted",
                                 systemImage: "checkmark.circle.fill",
-                                tint: .satStatBlue,
+                                tint: .kBlue,
                                 load: { await SATStaging.attempted() })
                          })
 
-                statTile(label: "Current Accuracy",
+                statTile(label: "Current accuracy",
                          value: totals.answered > 0 ? "\(Int((totals.accuracy * 100).rounded()))%" : "—",
                          icon: "chart.bar.fill",
-                         tint: .kSuccess,
+                         tint: .kGreen,
                          hint: "View progress →",
                          action: { onOpenProfile() })
 
-                statTile(label: "Saved Questions",
+                statTile(label: "Saved questions",
                          value: "\(savedIds.count)",
                          icon: "bookmark.fill",
-                         tint: .satTeal,
+                         tint: .kAmber,
                          caption: savedIds.isEmpty ? "Nothing saved yet" : nil,
                          hint: savedIds.isEmpty ? nil : "Review now →",
                          enabled: !savedIds.isEmpty,
                          action: {
                             staging = SATStagingConfig(
-                                title: "Saved Questions",
+                                title: "Saved questions",
                                 systemImage: "bookmark.fill",
-                                tint: .satTeal,
+                                tint: .kAmber,
                                 load: { await SATStaging.bookmarks() })
                          })
 
-                statTile(label: "Recent Errors",
+                statTile(label: "Recent errors",
                          value: "\(missedIds.count)",
                          icon: "clock.arrow.circlepath",
-                         tint: .satCoral,
+                         tint: .kRed,
                          caption: missedIds.isEmpty ? "No errors yet" : nil,
                          hint: missedIds.isEmpty ? nil : "Fix them now →",
                          enabled: !missedIds.isEmpty,
                          action: {
                             staging = SATStagingConfig(
-                                title: "Recent Errors",
+                                title: "Recent errors",
                                 systemImage: "clock.arrow.circlepath",
-                                tint: .satCoral,
+                                tint: .kRed,
                                 load: { await SATStaging.errors() })
                          })
             }
@@ -311,29 +296,29 @@ struct SATHomeView: View {
                           caption: String? = nil, hint: String? = nil, enabled: Bool = true,
                           action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            SATGradientCard(title: label, systemImage: icon, tint: tint, compact: true) {
+            SATGradientCard(title: label, systemImage: icon, tint: tint, compact: true, filled: true) {
                 Text(value)
                     .font(.jakarta(24, relativeTo: .title2).weight(.bold))
-                    .foregroundStyle(Color.kTextPrimary)
+                    .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
                 if let caption {
                     Text(caption)
                         .font(.kCaption)
-                        .foregroundStyle(Color.kTextTertiary)
+                        .foregroundStyle(.white)
                 }
 
                 if let hint {
                     Text(hint)
                         .font(.kCaption.weight(.bold))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(.white)
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
         .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.55)
+        .opacity(enabled ? 1 : 0.4)
     }
 
     // MARK: - Ask Korah
@@ -342,14 +327,14 @@ struct SATHomeView: View {
         SATGradientCard(title: "Ask Korah for help on a problem",
                         subtitle: "Your AI tutor, on demand",
                         systemImage: "bubble.left.and.bubble.right.fill",
-                        tint: .korahPink) {
+                        tint: .kPink) {
             (Text("Snap a photo or type your question into ").foregroundColor(.kTextSecondary)
                 + Text("Ask Korah").foregroundColor(.kTextPrimary).bold()
                 + Text(" for step-by-step help.").foregroundColor(.kTextSecondary))
                 .font(.kSubheadline)
                 .fixedSize(horizontal: false, vertical: true)
 
-            SATCardButton(title: "Ask Korah", tint: .korahPink) {
+            SATCardButton(title: "Ask Korah", tint: .kPink) {
                 onOpenChat()
             }
         }
@@ -358,18 +343,18 @@ struct SATHomeView: View {
     // MARK: - Score Journey
 
     private var scoreJourneyCard: some View {
-        SATGradientCard(title: "Score Journey",
+        SATGradientCard(title: "Score journey",
                         systemImage: "chart.line.uptrend.xyaxis",
-                        tint: .kSuccess) {
+                        tint: .kGreen) {
             scoreRow(label: "Reading & Writing",
                      current: profile?.englishScore, goal: profile?.englishGoal,
-                     tint: .satStatBlue)
+                     tint: .kBlue)
             scoreRow(label: "Math",
                      current: profile?.mathScore, goal: profile?.mathGoal,
-                     tint: .kSuccess)
+                     tint: .kGreen)
 
             SATCardButton(title: hasGoals ? "Update your score goals" : "Set your score goals",
-                          tint: .kSuccess) {
+                          tint: .kGreen) {
                 onOpenProfile()
             }
         }
@@ -378,10 +363,9 @@ struct SATHomeView: View {
     private func scoreRow(label: String, current: Int?, goal: Int?, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(label.uppercased())
+                Text(label)
                     .font(.kCaption.weight(.bold))
-                    .tracking(0.5)
-                    .foregroundStyle(Color.kTextSecondary)
+                    .foregroundStyle(tint)
                 Spacer()
                 Text("\(current.map(String.init) ?? "—") / \(goal.map(String.init) ?? "—")")
                     .font(.kSubheadline.weight(.semibold))
@@ -394,24 +378,25 @@ struct SATHomeView: View {
     // MARK: - Today's Focus
 
     private var focusSection: some View {
-        SATGradientCard(title: "Today's Focus",
+        SATGradientCard(title: "Today's focus",
                         subtitle: "Your #1 weakness to fix",
                         systemImage: "target",
-                        tint: .satCoral) {
+                        tint: .kRed,
+                        filled: true) {
             Text(focusTitle)
                 .font(.kTitle3.weight(.bold))
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(.white)
             Text(focusSubtitle)
                 .font(.kSubheadline)
-                .foregroundStyle(Color.kTextSecondary)
+                .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
 
-            SATCardButton(title: "Start Practicing", tint: .satCoral) {
+            SATCardButton(title: "Start practicing", tint: .kRed, onFill: true) {
                 let query = focusPlan.query
                 staging = SATStagingConfig(
                     title: focusTitle,
                     systemImage: "target",
-                    tint: .satCoral,
+                    tint: .kRed,
                     load: { await SATStaging.bank(query) })
             }
         }
@@ -420,20 +405,21 @@ struct SATHomeView: View {
     // MARK: - Momentum
 
     private var momentumCard: some View {
-        SATGradientCard(title: "Today's Momentum",
+        SATGradientCard(title: "Today's momentum",
                         systemImage: "clock.fill",
-                        tint: .satStatBlue) {
+                        tint: .kBlue,
+                        filled: true) {
             HStack(spacing: Spacing.xxl) {
-                momentumStat(value: "\(todayCount)", label: "QUESTIONS")
-                momentumStat(value: "\(todayXP)", label: "XP EARNED")
+                momentumStat(value: "\(todayCount)", label: "Questions")
+                momentumStat(value: "\(todayXP)", label: "XP earned")
             }
 
-            Text(todayCount > 0 ? "Nice work — keep the streak alive!"
-                                : "Start practicing to build momentum!")
+            Text(todayCount > 0 ? "Nice work. Keep the streak alive."
+                                : "Start practicing to build momentum.")
                 .font(.kFootnote)
-                .foregroundStyle(Color.kTextSecondary)
+                .foregroundStyle(.white)
 
-            SATCardButton(title: "Jump into a rush", tint: .satStatBlue) {
+            SATCardButton(title: "Jump into a rush", tint: .kBlue, onFill: true) {
                 path.append(HomeDestination.rush)
             }
         }
@@ -443,11 +429,10 @@ struct SATHomeView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
                 .font(.jakarta(28, relativeTo: .title).weight(.bold))
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(.white)
             Text(label)
-                .font(.kCaption2.weight(.semibold))
-                .tracking(0.5)
-                .foregroundStyle(Color.kTextTertiary)
+                .font(.kCaption.weight(.semibold))
+                .foregroundStyle(.white)
         }
     }
 
@@ -455,7 +440,7 @@ struct SATHomeView: View {
 
     private var learnAndPrepSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            sectionHeader("Learn & Prep", systemImage: "lightbulb.fill", tint: .kGold)
+            sectionHeader("Learn & prep", systemImage: "lightbulb.fill", tint: .kAmber)
             tipCard
             wordOfDayCard
         }
@@ -463,24 +448,25 @@ struct SATHomeView: View {
 
     private var tipCard: some View {
         let tip = Self.tips[tipIndex]
-        return SATGradientCard(title: "Study Tip",
+        return SATGradientCard(title: "Study tip",
                                subtitle: tip.category,
                                systemImage: tip.icon,
-                               tint: .kGold) {
+                               tint: .kAmber,
+                               filled: true) {
             Text(tip.body)
                 .font(.kSubheadline)
-                .foregroundStyle(Color.kTextSecondary)
+                .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 6) {
                 ForEach(Self.tips.indices, id: \.self) { i in
-                    Circle()
-                        .fill(i == tipIndex ? Color.kGold : Color.white.opacity(0.15))
-                        .frame(width: 6, height: 6)
+                    Capsule()
+                        .fill(Color.white.opacity(i == tipIndex ? 1 : 0.4))
+                        .frame(width: i == tipIndex ? 16 : 6, height: 6)
                 }
             }
 
-            SATCardButton(title: "Next tip", tint: .kGold) {
+            SATCardButton(title: "Next tip", tint: .kAmber, onFill: true) {
                 withAnimation(KAnimation.quick) {
                     tipIndex = (tipIndex + 1) % Self.tips.count
                 }
@@ -490,10 +476,10 @@ struct SATHomeView: View {
 
     private var wordOfDayCard: some View {
         let word = Self.vocab[vocabIndex]
-        return SATGradientCard(title: "Word of the Day",
+        return SATGradientCard(title: "Word of the day",
                                subtitle: "\(vocabIndex + 1) of \(Self.vocab.count)",
                                systemImage: "character.book.closed.fill",
-                               tint: .satStatBlue) {
+                               tint: .kBlue) {
             Text(word.word)
                 .font(.jakarta(34, relativeTo: .largeTitle).weight(.bold))
                 .foregroundStyle(Color.kTextPrimary)
@@ -518,9 +504,9 @@ struct SATHomeView: View {
                         Image(systemName: "arrow.right")
                     }
                     .font(.kSubheadline.weight(.semibold))
-                    .foregroundStyle(Color.satStatBlue)
+                    .foregroundStyle(Color.kBlue)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
                 .padding(.top, 4)
             }
 
@@ -640,7 +626,7 @@ struct SATHomeView: View {
             return "Answer a few questions to see your weaknesses"
         }
         let pct = Int((w.accuracy * 100).rounded())
-        return "\(pct)% accuracy in \(w.domain) — let's turn that around."
+        return "\(pct)% accuracy in \(w.domain). Let's turn that around."
     }
 
     private var focusPlan: PracticePlan {
@@ -691,15 +677,15 @@ struct SATHomeView: View {
     ]
 
     private static let tips: [StudyTip] = [
-        StudyTip(category: "READING STRATEGY", icon: "text.book.closed.fill",
+        StudyTip(category: "Reading strategy", icon: "text.book.closed.fill",
                  body: "Read the question before the passage. Know exactly what you're looking for before you start reading."),
-        StudyTip(category: "MATH STRATEGY", icon: "function",
+        StudyTip(category: "Math strategy", icon: "function",
                  body: "When the algebra gets messy, plug in the answer choices. Working backwards is often faster than solving."),
-        StudyTip(category: "GRAMMAR RULE", icon: "textformat.abc",
+        StudyTip(category: "Grammar rule", icon: "textformat.abc",
                  body: "Shorter is usually better. When a sentence is clear and concise, it's often the correct answer."),
-        StudyTip(category: "TIME MANAGEMENT", icon: "clock.fill",
+        StudyTip(category: "Time management", icon: "clock.fill",
                  body: "Never leave a question blank. There's no penalty for guessing, so always fill in an answer."),
-        StudyTip(category: "VOCAB IN CONTEXT", icon: "character.book.closed.fill",
+        StudyTip(category: "Vocab in context", icon: "character.book.closed.fill",
                  body: "Predict the meaning of a hard word from the sentence before you ever look at the choices."),
     ]
 
@@ -768,7 +754,7 @@ private struct ScoreBar: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.08))
+                Capsule().fill(Color.kSurfaceElevated)
                 Capsule()
                     .fill(tint)
                     .frame(width: geo.size.width * min(1, max(0, fraction)))
@@ -780,18 +766,7 @@ private struct ScoreBar: View {
 
 // MARK: - Home palette
 
-private extension Color {
-    /// Coral/red-orange used for error + focus call-to-actions.
-    static let satCoral = Color(red: 0.91, green: 0.36, blue: 0.27)
-    /// Blue used for the "attempted" and momentum accents.
-    static let satStatBlue = Color(red: 0.38, green: 0.56, blue: 0.96)
-    /// Teal used for the "Saved Questions" stat tile.
-    static let satTeal = Color(red: 0.20, green: 0.68, blue: 0.66)
-    /// Pink/rose used for the "Ask Korah" card.
-    static let korahPink = Color(red: 0.93, green: 0.35, blue: 0.60)
-}
-
 private extension SATHomeView {
-    /// Indigo owned by the study planner card (distinct from satStatBlue).
-    static let planIndigo = Color(red: 0.36, green: 0.42, blue: 0.95)
+    /// Tone owned by the study planner card.
+    static let planTone = Color.kTeal
 }

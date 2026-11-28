@@ -129,9 +129,8 @@ struct ComposerView: View {
                 .frame(width: HitTarget.minimum, height: HitTarget.minimum)
                 .background(
                     Circle()
-                        .fill(canSend ? Color.adaptive(light: .Light.accent, dark: .Dark.accent) : Color.adaptive(light: .Light.textTertiary, dark: .Dark.textTertiary).opacity(0.5))
+                        .fill(canSend ? Color.kAccent : Color.kTextTertiary)
                 )
-                .kShadowAccent()
         }
         .disabled(!canSend || isLoading)
         .scaleEffect(canSend ? 1 : 0.9)

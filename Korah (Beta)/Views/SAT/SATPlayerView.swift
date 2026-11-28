@@ -100,7 +100,7 @@ struct SATPlayerView: View {
             .padding(.vertical, Spacing.sm)
             .background(Color.kBackground)
             .overlay(alignment: .bottom) {
-                Divider().opacity(0.4)
+                Divider().overlay(Color.kBorder)
             }
         }
     }
@@ -119,14 +119,14 @@ struct SATPlayerView: View {
     /// A distinct colour per SAT domain so topics are recognisable at a glance.
     private func domainTint(_ domain: String) -> Color {
         switch domain {
-        case "Information and Ideas": return Color(red: 0.36, green: 0.42, blue: 0.95)  // indigo
-        case "Craft and Structure": return Color(red: 0.30, green: 0.70, blue: 0.78)    // cyan
-        case "Expression of Ideas": return Color(red: 0.20, green: 0.68, blue: 0.55)    // teal-green
-        case "Standard English Conventions": return Color(red: 0.30, green: 0.51, blue: 0.94)  // blue
-        case "Algebra": return Color(red: 0.85, green: 0.35, blue: 0.62)                // magenta
-        case "Advanced Math": return Color(red: 0.55, green: 0.40, blue: 0.88)          // purple
-        case "Problem-Solving and Data Analysis": return Color(red: 0.95, green: 0.62, blue: 0.20)  // amber
-        case "Geometry and Trigonometry": return Color(red: 0.95, green: 0.45, blue: 0.35)  // coral
+        case "Information and Ideas": return .kBlue
+        case "Craft and Structure": return .kTeal
+        case "Expression of Ideas": return .kGreen
+        case "Standard English Conventions": return .kPink
+        case "Algebra": return .kOrange
+        case "Advanced Math": return .kTeal
+        case "Problem-Solving and Data Analysis": return .kAmber
+        case "Geometry and Trigonometry": return .kRed
         default: return .kAccent
         }
     }
@@ -215,7 +215,7 @@ struct SATPlayerView: View {
 
     private var sessionInfoCard: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("Practice Details")
+            Text("Practice details")
                 .font(.kHeadline)
                 .foregroundStyle(Color.kTextPrimary)
 
@@ -231,7 +231,7 @@ struct SATPlayerView: View {
                         value: session.query.domains.sorted().joined(separator: ", "))
             }
 
-            Divider().opacity(0.5)
+            Divider().overlay(Color.kBorder)
 
             infoRow(icon: "checkmark.circle", label: "Progress",
                     value: "\(session.answeredCount)/\(session.questions.count) · \(session.correctCount) correct")
@@ -240,7 +240,7 @@ struct SATPlayerView: View {
         .frame(width: 260, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                .fill(Color.kSurfaceElevated)
+                .fill(Color.kSurface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
@@ -282,7 +282,7 @@ struct SATPlayerView: View {
         VStack(spacing: Spacing.md) {
             Image(systemName: icon)
                 .font(.system(size: 40))
-                .foregroundStyle(Color.kAccent.opacity(0.7))
+                .foregroundStyle(Color.kAccent)
             Text(title)
                 .font(.kTitle3)
                 .foregroundStyle(Color.kTextPrimary)
@@ -340,7 +340,7 @@ struct SATQuestionPageView: View {
                 if !question.paragraph.isEmpty {
                     HTMLContentView(html: question.paragraph, fontSize: 16)
                         .padding(Spacing.md)
-                        .kGlassEffect(cornerRadius: CornerRadius.lg)
+                        .kPanel(cornerRadius: CornerRadius.lg)
                 }
 
                 // Stem
@@ -503,7 +503,7 @@ struct SATQuestionPageView: View {
                 .frame(height: ComponentSize.Button.medium)
                 .background(
                     RoundedRectangle(cornerRadius: CornerRadius.button, style: .continuous)
-                        .fill(SATAccent.violet.solid)
+                        .fill(SATAccent.blue.solid)
                 )
             }
             .buttonStyle(.plain)
@@ -511,11 +511,11 @@ struct SATQuestionPageView: View {
         .padding(Spacing.md)
         .background(
             RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                .fill((checked && !correct ? Color.kError : Color.kSuccess).opacity(0.08))
+                .fill(Color.kSurface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                .stroke((checked && !correct ? Color.kError : Color.kSuccess).opacity(0.35), lineWidth: 1)
+                .stroke(checked && !correct ? Color.kError : Color.kSuccess, lineWidth: 1)
         )
     }
 
@@ -617,7 +617,7 @@ struct SATAnswerRow: View {
         switch revealState {
         case .correct: return .kSuccess
         case .incorrect: return .kError
-        case .none: return isSelected ? Color.kAccent.opacity(0.10) : Color.kSurface
+        case .none: return Color.kSurface
         }
     }
 
@@ -719,11 +719,11 @@ struct SATNavigatorSheet: View {
                     .frame(width: 46, height: 46)
                     .background(
                         RoundedRectangle(cornerRadius: CornerRadius.sm, style: .continuous)
-                            .fill(color.opacity(state == "unanswered" ? 0.06 : 0.14))
+                            .fill(Color.kSurfaceElevated)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: CornerRadius.sm, style: .continuous)
-                            .stroke(isCurrent ? Color.kAccent : color.opacity(0.4),
+                            .stroke(isCurrent ? Color.kAccent : state == "unanswered" ? Color.kBorder : color,
                                     lineWidth: isCurrent ? 2 : 1)
                     )
                 if session.isBookmarked(question) {
@@ -825,7 +825,7 @@ struct SATExplanationSheet: View {
                     LatexMarkdownView(content: step.body, isStreaming: false)
                 }
                 .padding(Spacing.md)
-                .kGlassEffect(cornerRadius: CornerRadius.lg)
+                .kPanel(cornerRadius: CornerRadius.lg)
             }
 
             followUpChat
@@ -854,7 +854,7 @@ struct SATExplanationSheet: View {
                     SkeletonBox(height: 13).frame(width: 240)
                 }
                 .padding(Spacing.md)
-                .kGlassEffect(cornerRadius: CornerRadius.lg)
+                .kPanel(cornerRadius: CornerRadius.lg)
             }
         }
     }
@@ -863,7 +863,7 @@ struct SATExplanationSheet: View {
 
     private var followUpChat: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Divider().opacity(0.5)
+            Divider().overlay(Color.kBorder)
 
             HStack(spacing: Spacing.xs) {
                 Image("newlogo2")
@@ -900,7 +900,7 @@ struct SATExplanationSheet: View {
                     .padding(.vertical, Spacing.xs)
                     .background(
                         RoundedRectangle(cornerRadius: CornerRadius.bubble, style: .continuous)
-                            .fill(SATAccent.violet.solid)
+                            .fill(SATAccent.blue.solid)
                     )
             }
         } else {
@@ -911,12 +911,12 @@ struct SATExplanationSheet: View {
                         SkeletonBox(height: 13).frame(width: 150)
                     }
                     .padding(Spacing.sm)
-                    .kGlassEffect(cornerRadius: CornerRadius.bubble)
+                    .kPanel(cornerRadius: CornerRadius.bubble)
                 } else {
                     LatexMarkdownView(content: message.text, isStreaming: message.isStreaming)
                         .padding(Spacing.sm)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .kGlassEffect(cornerRadius: CornerRadius.bubble)
+                        .kPanel(cornerRadius: CornerRadius.bubble)
                 }
                 Spacer(minLength: 24)
             }
@@ -947,7 +947,7 @@ struct SATExplanationSheet: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
-                    .background(Circle().fill(SATAccent.violet.solid))
+                    .background(Circle().fill(SATAccent.blue.solid))
             }
             .disabled(!chat.isStreaming && chat.input.trimmingCharacters(in: .whitespaces).isEmpty)
         }
@@ -966,7 +966,7 @@ struct SATExplanationSheet: View {
         } else {
             HTMLContentView(html: question.explanation, fontSize: 16)
                 .padding(Spacing.md)
-                .kGlassEffect(cornerRadius: CornerRadius.lg)
+                .kPanel(cornerRadius: CornerRadius.lg)
         }
     }
 
@@ -1073,6 +1073,7 @@ final class SATFollowUpChat {
 }
 
 // MARK: - Pink primary button (for the Check Answer action)
+// A solid pink fill, the same shape as `.kPrimary`.
 
 private struct KPinkButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -1085,15 +1086,11 @@ private struct KPinkButtonStyle: ButtonStyle {
             .frame(height: ComponentSize.Button.medium)
             .background(
                 RoundedRectangle(cornerRadius: CornerRadius.button, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [Color(red: 0.85, green: 0.24, blue: 0.52),   // deep pink
-                                 Color(red: 0.96, green: 0.44, blue: 0.66)],  // rose
-                        startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(Color.kPink)
             )
-            .shadow(color: Color(red: 0.93, green: 0.35, blue: 0.60).opacity(0.4), radius: 16, x: 0, y: 6)
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled ? 1 : 0.4)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(KAnimation.quick, value: configuration.isPressed)
     }
 }
 

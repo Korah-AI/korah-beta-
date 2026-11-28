@@ -17,16 +17,9 @@ struct TwinklingStarsBackground: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                // Deep purple gradient background
-                LinearGradient(
-                    colors: [
-                        Color.adaptive(light: .Light.background, dark: .Dark.background),
-                        Color.adaptive(light: .Light.backgroundSecondary, dark: .Dark.backgroundSecondary)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+                // Solid page colour, stars sit on top of it
+                Color.kBackground
+                    .ignoresSafeArea()
 
                 // Twinkling stars
                 ForEach(stars) { star in
@@ -162,7 +155,7 @@ private struct ShootingStarView: View {
                 LinearGradient(
                     colors: [
                         Color.white.opacity(0),
-                        Color(red: 0.655, green: 0.545, blue: 0.980).opacity(0.8), // #a78bfa
+                        Color.white.opacity(0.8),
                         Color.white
                     ],
                     startPoint: .leading,
@@ -170,7 +163,6 @@ private struct ShootingStarView: View {
                 )
             )
             .frame(width: star.length, height: 2)
-            .shadow(color: Color(red: 0.655, green: 0.545, blue: 0.980).opacity(0.6), radius: 4)
             .rotationEffect(.radians(radians), anchor: .center)
             .position(
                 x: star.start.x + dx * progress,

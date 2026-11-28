@@ -25,8 +25,8 @@ struct SATBankView: View {
 
                     filterBar
 
-                    sectionDropdown(SATCatalog.english, icon: "book.fill", gradient: Self.englishGradient)
-                    sectionDropdown(SATCatalog.math, icon: "x.squareroot", gradient: Self.mathGradient)
+                    sectionDropdown(SATCatalog.english, icon: "book.fill", tone: .kBlue)
+                    sectionDropdown(SATCatalog.math, icon: "x.squareroot", tone: .kGreen)
 
                     Spacer(minLength: 110)
                 }
@@ -64,7 +64,11 @@ struct SATBankView: View {
         .padding(Spacing.sm)
         .background(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .fill(Color.kError.opacity(0.08))
+                .fill(Color.kSurfaceElevated)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
+                .stroke(Color.kBorder, lineWidth: 1)
         )
     }
 
@@ -122,17 +126,17 @@ struct SATBankView: View {
             HStack(spacing: 6) {
                 Image(systemName: "list.bullet")
                     .font(.caption.weight(.semibold))
-                Text(bank.limit.map { "\($0) questions" } ?? "Question Limit")
+                Text(bank.limit.map { "\($0) questions" } ?? "Question limit")
                     .font(.kSubheadline.weight(.semibold))
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.bold))
             }
-            .foregroundStyle(bank.limit != nil ? Self.filterActive : Color.kTextPrimary)
+            .foregroundStyle(bank.limit != nil ? Color.white : Color.kTextPrimary)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs + 2)
-            .background(Capsule().fill(bank.limit != nil ? Self.filterActive.opacity(0.12) : Color.kSurface))
-            .overlay(Capsule().stroke(bank.limit != nil ? Self.filterActive.opacity(0.6) : Color.kBorder.opacity(0.6), lineWidth: 1))
+            .background(Capsule().fill(bank.limit != nil ? Self.filterActive : Color.kSurface))
+            .overlay(Capsule().stroke(bank.limit != nil ? Self.filterActive : Color.kBorder, lineWidth: 1))
         }
     }
 
@@ -149,11 +153,11 @@ struct SATBankView: View {
                 Image(systemName: filtersExpanded ? "chevron.up" : "chevron.down")
                     .font(.caption2.weight(.bold))
             }
-            .foregroundStyle(filtersExpanded || bank.hasActiveFilters ? Self.filterActive : Color.kTextPrimary)
+            .foregroundStyle(filtersExpanded || bank.hasActiveFilters ? Color.white : Color.kTextPrimary)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs + 2)
-            .background(Capsule().fill(filtersExpanded || bank.hasActiveFilters ? Self.filterActive.opacity(0.12) : Color.kSurface))
-            .overlay(Capsule().stroke(filtersExpanded || bank.hasActiveFilters ? Self.filterActive.opacity(0.6) : Color.kBorder.opacity(0.6), lineWidth: 1))
+            .background(Capsule().fill(filtersExpanded || bank.hasActiveFilters ? Self.filterActive : Color.kSurface))
+            .overlay(Capsule().stroke(filtersExpanded || bank.hasActiveFilters ? Self.filterActive : Color.kBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -173,11 +177,11 @@ struct SATBankView: View {
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.bold))
             }
-            .foregroundStyle(isActive ? Self.filterActive : Color.kTextSecondary)
+            .foregroundStyle(isActive ? Color.white : Color.kTextSecondary)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs + 2)
-            .background(Capsule().fill(isActive ? Self.filterActive.opacity(0.12) : Color.kSurface))
-            .overlay(Capsule().stroke(isActive ? Self.filterActive.opacity(0.6) : Color.kBorder.opacity(0.6), lineWidth: 1))
+            .background(Capsule().fill(isActive ? Self.filterActive : Color.kSurface))
+            .overlay(Capsule().stroke(isActive ? Self.filterActive : Color.kBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -305,12 +309,12 @@ struct SATBankView: View {
     /// A collapsible dropdown for a whole SAT section (English or Math). The
     /// leading checkbox toggles selecting every topic in the section; the rest
     /// of the header expands/collapses the domain + skill list.
-    private func sectionDropdown(_ section: SATSectionInfo, icon: String, gradient: LinearGradient) -> some View {
+    private func sectionDropdown(_ section: SATSectionInfo, icon: String, tone: Color) -> some View {
         let isExpanded = expandedSection == section.key
         let count = bank.questionCount(forSection: section)
 
         return VStack(spacing: 0) {
-            // Gradient header — matches the section cards on the Practice tab.
+            // Solid tone header with white content.
             HStack(spacing: Spacing.sm) {
                 Button {
                     withAnimation(KAnimation.quick) { bank.toggleSection(section) }
@@ -333,7 +337,7 @@ struct SATBankView: View {
                                 .foregroundStyle(.white)
                             Text(count > 0 ? "\(count) questions" : "\(section.domains.count) domains")
                                 .font(.kHeadline)
-                                .foregroundStyle(Color.white.opacity(0.85))
+                                .foregroundStyle(.white)
                         }
                         .frame(minHeight: 64, alignment: .leading)
                         Spacer()
@@ -341,13 +345,9 @@ struct SATBankView: View {
                             .font(.title2.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(width: 56, height: 56)
-                            .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(Color.white.opacity(0.2))
-                            )
                         Image(systemName: "chevron.down")
                             .font(.title3.weight(.semibold))
-                            .foregroundStyle(Color.white.opacity(0.85))
+                            .foregroundStyle(.white)
                             .rotationEffect(.degrees(isExpanded ? 0 : -90))
                     }
                     .contentShape(Rectangle())
@@ -356,7 +356,7 @@ struct SATBankView: View {
             }
             .padding(.horizontal, Spacing.xl)
             .padding(.vertical, Spacing.xxl)
-            .background(gradient)
+            .background(tone)
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -373,7 +373,7 @@ struct SATBankView: View {
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous)
-                .stroke(Color.kBorder.opacity(0.6), lineWidth: 1)
+                .stroke(Color.kBorder, lineWidth: 1)
         )
     }
 
@@ -431,7 +431,7 @@ struct SATBankView: View {
                             // Progress bar: attempts vs bank size
                             GeometryReader { geo in
                                 ZStack(alignment: .leading) {
-                                    Capsule().fill(Color.kBorder.opacity(0.5))
+                                    Capsule().fill(Color.kSurfaceElevated)
                                     Capsule()
                                         .fill(Color.kAccent)
                                         .frame(width: geo.size.width * min(1, CGFloat(progress.attempts) / CGFloat(total)))
@@ -503,9 +503,9 @@ struct SATBankView: View {
                     Haptics.light()
                 } label: {
                     Image(systemName: "shuffle")
-                        .foregroundStyle(bank.randomize ? Color.kAccent : Color.kTextTertiary)
+                        .foregroundStyle(bank.randomize ? Color.white : Color.kTextTertiary)
                         .frame(width: 40, height: 40)
-                        .background(Circle().fill(Color.kAccent.opacity(bank.randomize ? 0.15 : 0.06)))
+                        .background(Circle().fill(bank.randomize ? Color.kAccent : Color.kSurfaceElevated))
                 }
 
                 Button {
@@ -521,12 +521,11 @@ struct SATBankView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, Spacing.lg)
                     .frame(height: 44)
-                    .background(Capsule().fill(LinearGradient.kPurpleGradient))
-                    .kShadowGlow()
+                    .background(Capsule().fill(Color.kAccent))
                 }
             }
             .padding(Spacing.sm)
-            .kGlassEffect(cornerRadius: CornerRadius.xxl)
+            .kPanel(cornerRadius: CornerRadius.xxl)
             .padding(.horizontal, Spacing.md)
             .padding(.bottom, Spacing.xs)
             .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -552,17 +551,8 @@ extension SATQuery: Hashable {
 }
 
 // MARK: - Bank palette
-// Same color-blocking as the section cards on the Practice tab.
 
 private extension SATBankView {
-    /// Light blue used for selected/active filter buttons (instead of the purple accent).
-    static let filterActive = Color(red: 0.31, green: 0.62, blue: 0.94)
-
-    static let englishGradient = LinearGradient(
-        colors: [Color(red: 0.30, green: 0.51, blue: 0.94), Color(red: 0.30, green: 0.71, blue: 0.91)],
-        startPoint: .leading, endPoint: .trailing)
-
-    static let mathGradient = LinearGradient(
-        colors: [Color(red: 0.22, green: 0.65, blue: 0.45), Color(red: 0.36, green: 0.78, blue: 0.55)],
-        startPoint: .leading, endPoint: .trailing)
+    /// Solid fill for selected/active filter buttons.
+    static var filterActive: Color { .kBlue }
 }

@@ -43,7 +43,7 @@ struct ProfileView: View {
                         scoreCard
 
                         VStack(alignment: .leading, spacing: Spacing.sm) {
-                            sectionHeader("My Stats", systemImage: "chart.bar.fill", tint: .satStatBlue)
+                            sectionHeader("My stats", systemImage: "chart.bar.fill", tint: .satStatBlue)
                             statGrid
                         }
                     }
@@ -140,7 +140,7 @@ struct ProfileView: View {
                 avatarView
                     .frame(width: 56, height: 56)
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1.5))
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
             }
             .buttonStyle(.plain)
 
@@ -155,13 +155,13 @@ struct ProfileView: View {
                         if let email = authManager.currentUser?.email, !email.isEmpty {
                             Text(email)
                                 .font(.kCaption)
-                                .foregroundStyle(.white.opacity(0.85))
+                                .foregroundStyle(.white)
                         }
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundStyle(.white)
                 }
                 .contentShape(Rectangle())
             }
@@ -170,13 +170,8 @@ struct ProfileView: View {
         .padding(Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            LinearGradient(colors: [Color.kAccent, Color.kAccentLight],
-                           startPoint: .leading, endPoint: .trailing)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Color.kAccent.opacity(0.35), lineWidth: 1)
+                .fill(Color.kTeal)
         )
     }
 
@@ -191,7 +186,7 @@ struct ProfileView: View {
                 .resizable()
                 .scaledToFit()
                 .padding(9)
-                .background(Color.white.opacity(0.18))
+                .background(Color.kSurface)
         }
     }
 
@@ -221,6 +216,7 @@ struct ProfileView: View {
                             .fill(Color.korahPink)
                     )
             }
+            .buttonStyle(KPressStyle())
             .frame(maxWidth: 220)
         }
         .frame(maxWidth: .infinity)
@@ -245,7 +241,7 @@ struct ProfileView: View {
     // MARK: - Score progress
 
     private var scoreCard: some View {
-        SATGradientCard(title: "Score Goals",
+        SATGradientCard(title: "Score goals",
                         subtitle: goalHeadline,
                         systemImage: "target",
                         tint: .kSuccess) {
@@ -264,15 +260,15 @@ struct ProfileView: View {
             return model.profile?.goalScore != nil ? "Goal set!" : "No goal yet"
         }
         let remaining = goal - current
-        return remaining <= 0 ? "Goals reached! 🎉" : "\(remaining) points to go"
+        return remaining <= 0 ? "Goals reached" : "\(remaining) points to go"
     }
 
     private func scoreRow(label: String, current: Int?, goal: Int?, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(label)
-                    .font(.kCaption)
-                    .foregroundStyle(Color.kTextSecondary)
+                    .font(.kCaption.weight(.semibold))
+                    .foregroundStyle(tint)
                 Spacer()
                 Text("\(current.map(String.init) ?? "—") / \(goal.map(String.init) ?? "—")")
                     .font(.kCaption.monospacedDigit())
@@ -280,7 +276,7 @@ struct ProfileView: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.kBorder.opacity(0.5))
+                    Capsule().fill(Color.kSurfaceElevated)
                     if let current, let goal, goal > 200 {
                         let fraction = max(0, min(1, Double(current - 200) / Double(goal - 200)))
                         Capsule()
@@ -299,10 +295,10 @@ struct ProfileView: View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Spacing.sm) {
             statCard(icon: "checkmark.circle.fill", tint: .kSuccess,
                      value: "\(model.totals.answered)",
-                     label: "Questions Answered",
+                     label: "Questions answered",
                      action: {
                          staging = SATStagingConfig(
-                            title: "Questions Attempted",
+                            title: "Questions attempted",
                             systemImage: "checkmark.circle.fill",
                             tint: .kSuccess,
                             load: { await SATStaging.attempted() })
@@ -315,7 +311,7 @@ struct ProfileView: View {
                      label: "Level \(SATXP.level(for: model.totals.totalXP))")
             statCard(icon: "clock.fill", tint: .korahPink,
                      value: practiceTimeText,
-                     label: "All-Time Practice")
+                     label: "All-time practice")
         }
     }
 
@@ -332,22 +328,22 @@ struct ProfileView: View {
     @ViewBuilder
     private func statCard(icon: String, tint: Color, value: String, label: String,
                           hint: String? = nil, action: (() -> Void)? = nil) -> some View {
-        let card = SATGradientCard(title: label, systemImage: icon, tint: tint, compact: true) {
+        let card = SATGradientCard(title: label, systemImage: icon, tint: tint, compact: true, filled: true) {
             Text(value)
                 .font(.jakarta(24, relativeTo: .title2).weight(.bold))
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
             if let hint {
                 Text(hint)
                     .font(.kCaption.weight(.bold))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(.white)
             }
         }
         if let action {
             Button(action: action) { card }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
         } else {
             card
         }
@@ -373,7 +369,7 @@ struct ProfileView: View {
                 .tint(Color.korahPink)
             }
 
-            Divider().overlay(Color.kBorder.opacity(0.4))
+            Divider().overlay(Color.kBorder)
 
             HStack {
                 Label("Assessment", systemImage: "graduationcap")
@@ -413,7 +409,7 @@ struct ProfileView: View {
             }
             .disabled(isClearingData)
 
-            Divider().overlay(Color.kBorder.opacity(0.4))
+            Divider().overlay(Color.kBorder)
 
             Button {
                 showSignOutConfirm = true
@@ -426,7 +422,7 @@ struct ProfileView: View {
                 .font(.kSubheadline)
             }
 
-            Divider().overlay(Color.kBorder.opacity(0.4))
+            Divider().overlay(Color.kBorder)
 
             Button {
                 showDeleteAccount = true
@@ -531,20 +527,20 @@ struct SATGoalEditorPopup: View {
     @State private var mathCurrent: Int?
     @State private var mathGoal: Int?
 
-    // Solid, vivid section tints — matching the Practice Rush subject cards.
-    private static let englishTint = Color(red: 0.30, green: 0.51, blue: 0.94)  // blue
-    private static let mathTint = Color(red: 0.22, green: 0.65, blue: 0.45)     // green
+    // Solid section tones, matching the Practice Rush subject cards.
+    private static let englishTint = Color.kBlue
+    private static let mathTint = Color.kGreen
 
     private var canSave: Bool { englishGoal != nil || mathGoal != nil }
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture { onClose() }
 
             VStack(spacing: Spacing.md) {
-                Text("Score Goals")
+                Text("Score goals")
                     .font(.kTitle3.weight(.bold))
                     .foregroundStyle(Color.kTextPrimary)
 
@@ -571,7 +567,7 @@ struct SATGoalEditorPopup: View {
                             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.kSuccess))
                     }
                     .disabled(!canSave)
-                    .opacity(canSave ? 1 : 0.5)
+                    .opacity(canSave ? 1 : 0.4)
 
                     Button(action: onClose) {
                         Text("Cancel")
@@ -579,19 +575,19 @@ struct SATGoalEditorPopup: View {
                             .foregroundStyle(Color.kTextSecondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.kSurface))
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.kSurfaceElevated))
                     }
                 }
             }
             .padding(Spacing.lg)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurfaceElevated))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurface))
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(Color.kBorder.opacity(0.4), lineWidth: 1)
+                    .stroke(Color.kBorder, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(0.4), radius: 24, x: 0, y: 12)
+            .shadow(color: Color.black.opacity(0.45), radius: 16, x: 0, y: 12)
             .padding(.horizontal, Spacing.lg)
-            .transition(.scale(scale: 0.9).combined(with: .opacity))
+            .transition(.scale(scale: 0.97).combined(with: .opacity))
         }
         .onAppear {
             englishCurrent = model.profile?.englishScore
@@ -630,7 +626,7 @@ private struct ScoreSlider: View {
             HStack {
                 Text(label)
                     .font(.kCaption.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(.white)
                 Spacer()
                 Text(value.map(String.init) ?? "—")
                     .font(.kHeadline.monospacedDigit())
@@ -658,10 +654,10 @@ private struct ScoreSlider: View {
 // MARK: - Profile palette
 
 private extension Color {
-    /// Coral/red-orange used for error + focus call-to-actions.
-    static let satCoral = Color(red: 0.91, green: 0.36, blue: 0.27)
-    /// Blue used for the "attempted" and momentum accents.
-    static let satStatBlue = Color(red: 0.38, green: 0.56, blue: 0.96)
-    /// Pink/rose used for the "All-Time Practice" stat and preferences card.
-    static let korahPink = Color(red: 0.93, green: 0.35, blue: 0.60)
+    /// Account card and destructive actions.
+    static var satCoral: Color { .kRed }
+    /// The "attempted" and about accents.
+    static var satStatBlue: Color { .kBlue }
+    /// The "All-time practice" stat and preferences card.
+    static var korahPink: Color { .kPink }
 }

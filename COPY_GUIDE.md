@@ -9,9 +9,11 @@ are real strings from the live app; match them.
 1. **No em dashes. Anywhere.** Not in UI strings, not in AI prompts, not in
    notifications. Use a comma, a period, or a colon instead. For compact
    metadata separators use the middot: `3/4 · 75%`, `Algebra · Geometry`.
-2. **Sentence case** for titles, buttons, and body copy ("Pick your
-   topics", "Back to setup"). The only exception: tiny ALL CAPS eyebrow
-   labels on demo/stat cards ("TEST DAY COUNTDOWN", "YOUR TARGET").
+2. **Sentence case** for titles, card headings, buttons, labels, and body
+   copy ("Pick your topics", "Score journey", "Back to setup"). No ALL CAPS
+   and no letter-spaced labels, eyebrows included ("Study plan", not
+   "STUDY PLAN"). Proper nouns keep their capitals (Korah, SAT, Desmos,
+   Reading & Writing).
 3. **Contractions always.** "Let's go", "that's +120 points", "I've taken
    the SAT". Spelled-out forms sound like a manual.
 4. **Talk to "you".** The student is you, Korah is your coach. Never "the
@@ -34,7 +36,7 @@ Not: "Subject selection", "Topic preferences", "Difficulty settings".
 ### Buttons are short verbs
 
 Check · Continue · Next · Back · Retry · Let's go · Keep going ·
-See results · Practice again · Back to setup · Start Rush
+See results · Practice again · Back to setup · Start rush
 
 One or two words when possible, never "Click here to..." or "Submit".
 

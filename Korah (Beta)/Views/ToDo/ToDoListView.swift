@@ -36,7 +36,7 @@ struct ToDoListView: View {
             StatBox(icon: "calendar.badge.clock", value: "\(todayTasksCount)", label: "Today", color: .orange)
         }
         .padding()
-        .kGlassEffect(cornerRadius: CornerRadius.lg)
+        .kPanel(cornerRadius: CornerRadius.lg)
         .kShadowSubtle()
         .padding(.horizontal)
         .padding(.top)

@@ -14,18 +14,18 @@ struct KConfirmationPopup: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture { onCancel() }
 
             VStack(spacing: Spacing.md) {
                 ZStack {
                     Circle()
-                        .fill(confirmTint.opacity(0.15))
+                        .fill(confirmTint)
                         .frame(width: 64, height: 64)
                     Image(systemName: icon)
                         .font(.system(size: 26, weight: .semibold))
-                        .foregroundStyle(confirmTint)
+                        .foregroundStyle(.white)
                 }
 
                 VStack(spacing: 6) {
@@ -54,19 +54,19 @@ struct KConfirmationPopup: View {
                             .foregroundStyle(Color.kTextSecondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.kSurface))
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.kSurfaceElevated))
                     }
                 }
             }
             .padding(Spacing.xl)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurfaceElevated))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurface))
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(confirmTint.opacity(0.3), lineWidth: 1)
+                    .stroke(Color.kBorder, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(0.4), radius: 24, x: 0, y: 12)
+            .shadow(color: Color.black.opacity(0.45), radius: 16, x: 0, y: 12)
             .padding(.horizontal, Spacing.xl)
-            .transition(.scale(scale: 0.9).combined(with: .opacity))
+            .transition(.scale(scale: 0.97).combined(with: .opacity))
         }
     }
 }

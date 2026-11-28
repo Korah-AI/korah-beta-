@@ -1,246 +1,271 @@
 # Korah Design Guide
 
-How Korah should look, move, and feel. Written 2026-07 from the parts of the
-app that already get it right. When styling anything new, match these files
-before inventing something:
+How Korah looks, moves, and feels on iOS. Rewritten 2026-11 to match the web
+app's flat neutral style (`korah-web/docs/UI-DESIGN-SYSTEM.md`, landing page
+`korah-bot/index.html`, React sidebar `korah-bot/sidebar-react/`). When this
+doc and the code disagree, the code wins: check the file named in the
+section and fix the doc line.
 
-- `Views/SAT/SATRushView.swift`: setup wizard, player, celebration. The
-  reference for colorful selectable cards, per-step tints, and the
-  check/continue loop.
-- `Views/Onboarding/OnboardingView.swift`: the reference for staged
-  animations, live demos, and warm copy.
-- `Views/Chat/SATChatTheme.swift`: the solid-accent recipe (tint fills,
-  colored borders, no gradients on chips).
-- `DesignSystem/`: all tokens. Never hardcode a value that has a token.
+Reference files:
 
-The three words that describe the target feel: **animated, colorful,
-original**. If a screen could pass for a default SwiftUI template, it is not
-done yet.
+- `Views/SAT/SATHomeView.swift`: neutral cards, filled tone cards, section
+  headers, the study plan hero.
+- `Views/SAT/SATRushView.swift`: wizard selection (resting flat, selected
+  filled), the check/continue loop, the celebration grid.
+- `DesignSystem/`: all tokens and shared components. Never hardcode a value
+  that has a token.
+
+The look in one line: **flat neutral surfaces, vivid solid colour.** Colour
+lives in text, icons, and solid fills. Surfaces stay neutral.
 
 ---
 
-## 1. Color
+## 1. Principles
 
-### Base identity
+- **Flat.** Cards are a solid surface with a 1pt hairline border. No
+  gradients, glows, glass blur on content, gradient text, coloured shadows,
+  decorative blobs, or translucent tint washes.
+- **Colourful through solid tones.** Titles, icons, buttons, chips, and
+  headline cards carry a tone at full strength. A card is neutral unless it
+  is a headline card, which is a solid tone fill with white content.
+- **Sentence case.** No uppercase, no letter-spaced labels (see
+  COPY_GUIDE.md).
+- **Motion on interaction.** Presses scale, state changes animate. No
+  ambient loops (pulse, shimmer, breathing, float). The exceptions are the
+  star background and the chat thinking indicator.
 
-Deep purple base with light/dark adaptive tokens (`DesignSystem/AppColors.swift`).
-Always use semantic tokens, never raw hex for chrome:
+---
 
-| Token | Use |
-|---|---|
-| `Color.kBackground` / `.kBackgroundSecondary` | Screen backgrounds (or `.kBackground()` modifier) |
-| `Color.kSurface` / `.kSurfaceElevated` | Cards on the base background |
-| `Color.kTextPrimary` / `.kTextSecondary` / `.kTextTertiary` | Text hierarchy |
-| `Color.kAccent` / `.kAccentLight` / `.kAccentAlt` | Purple brand accents, gradient text |
-| `Color.kSuccess` / `.kGold` / `.kError` | Correct / medium-warning / wrong |
-| `Color.kBorder` / `.kSeparator` / `.kGlow` | Purple-tinted strokes and glows |
-| `LinearGradient.kPurpleGradient` | Reserved for the primary CTA (Continue, primary buttons) |
+## 2. Tokens (`DesignSystem/AppColors.swift`)
 
-Custom colors go through `Color.adaptive(light:dark:)` so both modes work.
-White-on-vivid-color cards (below) are the one exception: they read fine in
-both modes as is.
+### Neutrals
 
-### The vivid palette
-
-On top of the purple base, feature content gets its own hue. This is the
-core of the look. The canonical palette (from `SATRushView.cardPalette` /
-`chipPalette`):
-
-| Name | RGB | Name | RGB |
+| Token | Dark | Light | Use |
 |---|---|---|---|
-| indigo | 0.36, 0.42, 0.95 | purple | 0.55, 0.40, 0.88 |
-| coral | 0.95, 0.45, 0.35 | rose | 0.90, 0.30, 0.45 |
-| teal-green | 0.20, 0.68, 0.55 | moss | 0.40, 0.62, 0.30 |
-| magenta | 0.85, 0.35, 0.62 | blue | 0.20, 0.55, 0.90 |
-| amber | 0.95, 0.62, 0.20 | pink | 0.93, 0.28, 0.55 |
-| cyan | 0.30, 0.70, 0.78 | | |
+| `kBackground` | `#000` | `#fff` | Page |
+| `kBackgroundSecondary` | `#0a0a0a` | `#fafafa` | Secondary page areas |
+| `kSurface` | `#121212` | `#fff` | Cards, panels, modals |
+| `kSurfaceElevated` | `#1a1a1a` | `#f4f4f5` | Inputs, chips, tracks, rows inside a card, skeletons |
+| `kBorder` | `#242424` | `#e4e4e7` | Hairline borders, dividers |
+| `kSeparator` | `#1a1a1a` | `#efeff1` | Subtle separators |
+| `kTextPrimary` / `kTextSecondary` / `kTextTertiary` | `#fff` / `#8b8b8b` / `#6b6b6b` | `#09090b` / `#6c6c76` / `#9b9ba3` | Text |
+| `kGlow` | clear | clear | Off. Never add halos. |
 
-Plus the web-mirrored `SATAccent` set (sky, emerald, gold, violet, blue, red)
-in `SATChatTheme.swift`, each with `.solid`, `.tint` (~12% fill), and
-`.border` (~28% stroke) variants.
+`kCardGrey`, `kCardGreyRaised`, `kCardGreyStroke`, `kCardInk`,
+`kCardInkSoft` (auth and onboarding cards) now alias `kSurface`,
+`kSurfaceElevated`, `kBorder`, `kTextPrimary`, `kTextSecondary`.
 
-Rules for using it:
+### Tones
 
-- **Rotate hues by index** so adjacent cards never repeat:
-  `palette[index % palette.count]`.
-- **Key the mapping by a stable id** (see `skillColors` in SATRushView) so
-  colors do not shuffle on re-render.
-- **Every subject or step owns a hue.** Math is green
-  (0.22, 0.65, 0.45), Reading & Writing is blue (0.30, 0.51, 0.94), and each
-  wizard step gets its own Next-button tint (subject color, then teal, then
-  pink). Never reuse the shared purple gradient for these.
+One solid colour per tone. Dark uses the 500 shade, light the 600 shade, so
+the same colour works as text on the page and as a fill under white text.
 
-### Two fill treatments
+| Token | Dark | Light |
+|---|---|---|
+| `kBlue` | `#3b82f6` | `#2563eb` |
+| `kGreen` | `#22c55e` | `#16a34a` |
+| `kAmber` | `#f59e0b` | `#d97706` |
+| `kPink` | `#ec4899` | `#db2777` |
+| `kOrange` | `#f97316` | `#ea580c` |
+| `kTeal` | `#14b8a6` | `#0d9488` |
+| `kRed` | `#ef4444` | `#dc2626` |
 
-1. **Soft gradient fill** for big selectable cards:
-   `LinearGradient(colors: [tint, tint.lightened(by: 0.18)], startPoint:
-   .topLeading, endPoint: .bottomTrailing)`. Used by subject cards, domain
-   cards, difficulty rows, wizard footer buttons.
-2. **Solid vivid fill** for compact elements: stat cards, chips, action
-   buttons in the celebration screen, and everything following the
-   SATChatTheme recipe (solid tint at ~12% opacity + solid colored border +
-   full-strength colored icon/label). No gradients on chips, ever.
-
-### Content on colored fills
-
-- Icons: white, inside a rounded square filled `Color.white.opacity(0.22)`
-  (68pt tile, radius 18 for hero cards; 44pt, radius 12 for rows).
-- Primary text: `.white`. Secondary text: `.white.opacity(0.85...0.9)`.
-- Selection ring: `.stroke(.white.opacity(0.9), lineWidth: 2...2.5)` that
-  animates in, plus `checkmark.circle.fill` swapping in for `circle`.
-
-### Semantic color logic
-
-- Correct / Easy: `kSuccess`. Medium: `kGold`. Wrong / Hard: `kError`.
-- Timers and countdowns: orange. Progress and totals: teal.
-- Difficulty icons: leaf.fill (E), flame.fill (M), bolt.fill (H).
+- `kTonePalette` is `[blue, orange, teal, pink, amber, green, red]`. Rotate by
+  index (`palette[i % palette.count]`) so neighbours never match, and key by a
+  stable id so colours do not shuffle on re-render.
+- Semantic aliases: `kAccent` = blue (purple is retired), `kSuccess` = green,
+  `kWarning` / `kGold` = amber, `kError` = red.
+- Subjects: Reading and Writing is blue, Math is green. Keep that on every
+  screen.
+- Difficulty: Easy green (`leaf.fill`), Medium amber (`flame.fill`), Hard
+  red (`bolt.fill`).
+- White text on amber and green fills is weak (about 2:1). Keep it large and
+  bold there; no small body copy on those fills.
+- `SATAccent` (`Views/Chat/SATChatTheme.swift`) wraps a tone: `.solid` is the
+  tone, `.tint` is `kSurfaceElevated`, `.border` is `kBorder`.
 
 ---
 
-## 2. Typography
+## 3. Surfaces and cards
 
-Plus Jakarta Sans everywhere via `Font.k*` (`DesignSystem/AppTypography.swift`).
-Never `.font(.system(...))` for text; system sizes are fine for SF Symbols.
+| Pattern | Recipe | Where |
+|---|---|---|
+| Flat panel | `.kPanel(cornerRadius:)`: `kSurface` + 1pt `kBorder` | Any plain card, passage boxes, chat bubbles |
+| Section card | `SATGradientCard(title:, tint:)`: flat panel, title and icon in the tone, body in neutral text | Score journey, Ask Korah, analytics cards |
+| Filled tone card | `SATGradientCard(..., filled: true)`: solid tone fill, white title and content, SF Symbol watermark bottom-right at 25% white | Countdown, stat tiles, Today's focus, momentum, study tip |
+| Hero card | Solid tone fill, white content, SF Symbol watermark, white CTA pill with tone text | Study plan, Practice rush, Adaptive set |
+| Logo watermark card | `.satCard(tint:)`: flat panel with the tilted Korah logo at 12% | Skeletons, legacy cards |
+| Plain card | `.satDarkCard()`: flat panel at radius 22 | Study plan events, calendar |
+
+Rules:
+
+- Inside a filled card, set every text and icon to `.white` explicitly and
+  use `SATCardButton(..., onFill: true)` (white button, tone text).
+- Neutral card buttons: `SATCardButton(title:, tint:)` (tone fill, white
+  text).
+- Rows inside a card use `kSurfaceElevated`. Do not nest translucent fills.
+- Small tone icon tile: a solid tone square with a white glyph (resting), or
+  a white square with a tone glyph (when the parent is selected or filled).
+- Corners are `.continuous`. Chips `Capsule()`, inputs and options 12, cards
+  16 to 22, hero cards and modals 20 to 32, full-width buttons 14.
+- Adjacent cards never share a tone.
+
+---
+
+## 4. Components
+
+### Buttons
+
+- `.kPrimary`: solid `kAccent` fill, white label.
+- `.kSecondary`: `kSurface` fill, `kBorder` stroke, blue label;
+  `kSurfaceElevated` while pressed.
+- `.kGhost`: blue text only.
+- `.kPink` (`SATPlayerView.swift`): solid pink, for Check answer.
+- Wizard footers: solid fill in the step's tone (`stepTint`).
+- Any custom button: `.buttonStyle(KPressStyle())` for the shared press
+  scale (`SATCard.swift`).
+- Disabled: `.opacity(0.4)`, still visible.
+
+### Selection (wizards, chips, filters)
+
+- Resting: `kSurface` with `kBorder`, tone icon tile, neutral text.
+- Selected: solid tone fill, white text, white icon tile with tone glyph,
+  `checkmark.circle.fill`, `scaleEffect(1.01)`.
+- Filter chips in the bank: active is a solid blue capsule with white text.
+- Skill chips on a selected (filled) card: outlined white when off, white
+  fill with tone text when on.
+
+### Inputs
+
+`kSurface` or `kSurfaceElevated` fill, `kBorder` stroke, radius 12. Correct
+and wrong states swap the stroke to green or red.
+
+### Modals and popups
+
+Backdrop `Color.black.opacity(0.6)`, no blur. Card `kSurface`, `kBorder`
+stroke, shadow `black 45%, radius 16, y 12`. Enter with
+`.scale(scale: 0.97).combined(with: .opacity)`. Destructive icon: solid red
+circle with a white glyph. Use `KConfirmationPopup` before building a new one.
+
+### Progress and charts
+
+Tracks are `kSurfaceElevated`, fills are a solid tone. Gridlines `kBorder`.
+Opacity is fine for encoding data (difficulty shading in the trend chart,
+heatmap levels), never for decoration.
+
+### Loading, empty, error
+
+- Loading: `SkeletonBox` / `SATQuestionSkeleton` / `SATProfileSkeleton`:
+  static `kSurfaceElevated` blocks, no shimmer.
+- Empty: SF Symbol in a tone, one short line, one action.
+- Error: same shape with Retry.
+- Wrong answer: reveal, never scold. Green fill on the correct option, red
+  on the picked one, explanation card on `kSurface` with a green or red
+  stroke.
+
+### Tab bar (`MainTabView.swift`, `KorahApp.setupTabBarAppearance`)
+
+System Liquid Glass bar (`configureWithDefaultBackground`). Each tab owns a
+tone on its icon in every state, like the web sidebar destinations: Home
+blue, Practice orange, Ask Korah teal, Analytics pink, Profile green. Icons
+are `UIImage.withTintColor(_, renderingMode: .alwaysOriginal)`. Labels are
+`kTextPrimary` when selected and `kTextSecondary` otherwise. Do not add
+`.tint()` to the TabView (cold-launch bug, see the comment there).
+
+### Glass
+
+Liquid Glass stays only on system chrome: the tab bar and the floating chat
+toolbar (`.satGlassBar()`). Content cards are never glass; `kGlassEffect` was
+replaced by `kPanel`.
+
+### Background
+
+`.kBackground(withStars: true)` on tab roots: solid `kBackground` with
+`TwinklingStarsBackground` (white stars and shooting stars, no purple).
+`.kBackground()` alone is the solid page colour.
+
+---
+
+## 5. Typography (`DesignSystem/AppTypography.swift`)
+
+Plus Jakarta Sans via `Font.k*`. Never `.font(.system(...))` for text;
+system sizes are fine for SF Symbols.
 
 | Style | Use |
 |---|---|
-| `.kLargeTitle` | Celebration headlines ("Rush complete!") |
-| `.kTitle` / `.kTitle2` | Card titles, wizard step questions |
-| `.kHeadline` | Row titles, option letters, section labels |
-| `.kBody` / `.kBodyBold` | Body copy, button labels |
-| `.kSubheadline` | Blurbs, secondary lines |
-| `.kCaption` / `.kCaption2` | Chips, meta labels, tick labels |
+| `.kLargeTitle` | Screen titles, greeting, celebration headline |
+| `.kTitle` / `.kTitle2` / `.kTitle3` | Hero titles, wizard questions, card titles |
+| `.kHeadline` | Section headers, row titles |
+| `.kBody` / `.kBodyBold` | Body, button labels |
+| `.kSubheadline` / `.kFootnote` | Blurbs, secondary lines, small card labels |
+| `.kCaption` / `.kCaption2` | Chips, meta lines |
 
-Details that make numbers feel alive:
-
-- Timers: `.monospacedDigit()` so digits do not jitter.
-- Changing values: `.contentTransition(.numericText())` plus a snappy
-  animation (see SnapSlider's read-out).
+- Timers `.monospacedDigit()`, changing numbers
+  `.contentTransition(.numericText())`.
 - Stat values that might overflow: `.lineLimit(1).minimumScaleFactor(0.7)`.
-- Tiny ALL CAPS eyebrows on demo cards ("TEST DAY COUNTDOWN") in caption
-  sizes are part of the look; body copy is always sentence case.
+- No `.uppercased()`, `.textCase(.uppercase)`, `.tracking()` or
+  `.kerning()` on labels.
 
 ---
 
-## 3. Shape, spacing, sizing
+## 6. Motion (`KAnimation` in AppTheme.swift)
 
-All from `DesignSystem/AppSpacing.swift`. 4pt grid via `Spacing.*`.
-
-- **Corners are always `.continuous`** (`RoundedRectangle(cornerRadius:,
-  style: .continuous)`), never default circular.
-- Chips: `Capsule()`. Answer options and inputs: `CornerRadius.md` (12).
-  Cards: `CornerRadius.lg` (16). Hero cards and modals: `CornerRadius.xl`
-  (20). Full-width action buttons: 14.
-- Hero selectable cards: `minHeight: 180`, `Spacing.lg` padding,
-  `kShadowMedium()`.
-- Progress bars: capsules, 6 to 8pt tall.
-- Full-width action buttons: 15 to 16pt vertical padding, white bold label.
-- Touch targets never below `HitTarget.minimum` (44pt).
-- Screens: content in a `ScrollView` with `Spacing.md` padding, pinned
-  footer button outside the scroll.
-
----
-
-## 4. Motion
-
-Everything that changes state animates. A value that snaps with no
-transition is a bug in the feel.
-
-### Presets (`KAnimation` in AppTheme.swift)
+Near-critically damped springs that settle without a visible overshoot, the
+iOS match for the web's `cubic-bezier(.23, 1, .32, 1)`.
 
 | Preset | Spring | Use |
 |---|---|---|
-| `.quick` | response 0.3, damping 0.7 | Selections, toggles, tint changes |
-| `.standard` | response 0.4, damping 0.75 | Step/page changes, progress fills |
-| `.smooth` | response 0.5, damping 0.8 | Large movements, page advance |
-| `.bouncy` | response 0.35, damping 0.6 | Playful pop-ins (XP badges, reveals) |
+| `.quick` | response 0.25, damping 0.9 | Presses, selections, toggles, tint changes |
+| `.standard` | response 0.35, damping 0.9 | Step and page changes, progress fills |
+| `.smooth` | response 0.45, damping 0.92 | Larger movements |
 
-Also in the vocabulary:
-
-- `.snappy(duration: 0.2...0.3)` for numeric read-outs.
-- `.linear` only when representing time itself (the countdown bar uses
-  `.linear(duration: 0.9)` on a 1s tick so it glides).
-- `.repeatForever(autoreverses: true)` easeInOut for ambient life: floating
-  hero elements, typing dots, twinkling stars. Slow (1.6s+) and subtle.
-
-### Choreography
-
-Onboarding demos are the reference for staged sequences: a `Task` with
-`try? await Task.sleep` between `withAnimation` calls, each stage using a
-different spring (see `RushDemo`, `ChatDemo`, `BankDemo`). Use this for any
-self-playing or celebratory moment rather than one monolithic animation.
-
-Transitions: combine, do not use bare `.opacity`:
-
-- Chat-style entries: `.move(edge:).combined(with: .opacity)`
-- Pop-ins: `.scale.combined(with: .opacity)`
-- Wizard pages: shared `pageTransition` with a `.spring(response: 0.4,
-  dampingFraction: 0.85)` on the page index.
-
-### Micro-interactions
-
-- Pressed: `scaleEffect(0.98)` with `.spring(response: 0.3, dampingFraction:
-  0.7)` (all K button styles do this).
-- Selected cards: `scaleEffect(1.01)` + white ring, animated with `.quick`.
-- Step dots: active dot grows to a 24x8 capsule in the step's tint, idle
-  dots stay 8x8 in `kBorder`.
-
-### Haptics (always paired with the animation)
-
-| Call | When |
-|---|---|
-| `Haptics.selection()` | Picking an option, choosing an answer |
-| `Haptics.light()` | Small chip toggles, select all / clear |
-| `Haptics.medium()` | Advancing a step, primary CTA |
-| `Haptics.success()` / `.error()` | Answer check result |
-
----
-
-## 5. States
-
-- **Disabled**: `.opacity(0.4)`, still visible, never hidden.
-- **Loading**: skeletons (`SkeletonBox`, `SATQuestionSkeleton`,
-  `SATProfileSkeleton` in `DesignSystem/SkeletonView.swift`), not spinners.
-- **Empty**: friendly SF Symbol + one short line + one action button
-  ("No questions matched those filters." + Back to setup).
-- **Error**: same shape as empty, with a Retry action. Message comes from
-  the error, tone stays calm.
-- **Wrong answer**: reveal, never scold. Green ring on the correct option,
-  red on the picked one, explanation card tinted at 8% opacity.
-
----
-
-## 6. Reusable components (use these before building new ones)
-
-| Component | Lives in | What it is |
-|---|---|---|
-| `SnapSlider` | SATRushView.swift | Slider snapping to fixed options, big tinted read-out |
-| `FlowLayoutChips` / `FlexibleChipLayout` | SATRushView.swift | Wrapping colored chip rows |
-| `SATGradientCard`, `SATCardButton`, `.satCard()` | DesignSystem/SATCard.swift | Tinted feature cards with the logo watermark |
-| `.satGlassBar()` | Views/Chat/SATChatTheme.swift | Liquid Glass toolbar with fallback |
-| `SATAccent` | Views/Chat/SATChatTheme.swift | Solid accent recipe (solid/tint/border) |
-| `.kGlassEffect()`, `.kCard()` | DesignSystem/AppTheme.swift | Glass surfaces |
-| `.kGradientText()` | DesignSystem/AppColors.swift | Accent-to-pink headline text with glow |
-| `TwinklingStarsBackground` | DesignSystem/ | Ambient star background (launch, auth) |
-| `KConfirmationPopup` | DesignSystem/ | Confirmation dialog |
-| `.buttonStyle(.kPink)` | SATPlayerView.swift | Pink CTA style |
-| `.kPrimary` / `.kSecondary` button styles | DesignSystem/AppTheme.swift | Standard purple CTA / tinted secondary |
-
-Note: `SnapSlider`, `FlexibleChipLayout`, and `.kPink` are slated to move
-into `DesignSystem/` (see ARCHIVE_CANDIDATES.md, Maintenance item 3). Update
-this table when that happens.
+- Press: `scaleEffect(0.98)` (`KPressStyle`, all K button styles).
+- Selected cards: `scaleEffect(1.01)`.
+- Modals and popovers: fade plus scale from 0.97.
+- `.snappy(duration: 0.2...0.3)` for numeric read-outs; `.linear` only for
+  time itself (the rush countdown bar).
+- Entrances may stage with `Task.sleep` between `withAnimation` calls
+  (onboarding demos), as a one-shot.
+- No `.repeatForever` except the star background, the chat thinking
+  indicator, and the streaming cursor.
+- Every tap pairs with a haptic: `Haptics.selection()` for picks,
+  `.light()` for small toggles, `.medium()` for advancing, `.success()` /
+  `.error()` for answer results.
 
 ---
 
 ## 7. Don't
 
-- Don't leave anything on default system blue or default gray lists.
-- Don't give two adjacent cards the same hue.
-- Don't use gradients on chips or compact accents (solid recipe only).
-- Don't change state without an animation and, for taps, a haptic.
-- Don't use spinners where a skeleton fits.
-- Don't hardcode a light-only or dark-only color; use tokens or
-  `Color.adaptive`.
-- Don't use `.font(.system(...))` for text.
+- Don't use `LinearGradient` or `RadialGradient` for surfaces, buttons, or
+  text.
+- Don't fill with `tone.opacity(0.1...0.3)`. Use `kSurfaceElevated` or the
+  solid tone.
+- Don't add coloured shadows or glows. Neutral shadows only, on modals and
+  popovers.
+- Don't use the old purple (`#7c3aed`, `#8b5cf6`) or system colours
+  (`.teal`, `.pink`, `.orange`, `.blue`). Use the tone tokens.
+- Don't put `.white` text on a neutral surface; it disappears in light mode.
+- Don't use implicit members like `.foregroundStyle(.kTeal)`; tones live on
+  `Color`, so write `Color.kTeal`.
 - Don't use em dashes in any user-facing string (see COPY_GUIDE.md).
-- Don't build a new component before checking the table in section 6.
+
+New screen checklist: search your diff for `Gradient`, `opacity(0.`,
+`shadow(color:`, `Material`, `uppercase`, `tracking`, `kerning`,
+`repeatForever`, and `Color(red:` before you finish, then check dark mode,
+light mode, and Dynamic Type.
+
+---
+
+## 8. Known leftovers
+
+- Deferred screens (`Views/Study`, `Views/Scanner`, `Views/ToDo`,
+  `Views/Tasks`) were only touched to keep them compiling. They still use
+  raw `Color.adaptive(light: .Light.accent, ...)` calls, accent tints and
+  glows. Restyle them when they come back into navigation.
+- `Theme.swift` keeps legacy helpers (`korahGradientBackground`,
+  `korahCard`).
+- The study plan generating screen keeps its floating mascot loop
+  (`FloatingModifier`).
+- `KHoldToConfirmButton` draws a white label on `kSurface` before the hold
+  fills it, which is hard to read in light mode.
+- Value placeholders still show `—` for empty stats.

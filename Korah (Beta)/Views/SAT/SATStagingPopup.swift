@@ -45,26 +45,26 @@ struct SATStagingPopup: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Color.black.opacity(0.6)
                 .ignoresSafeArea()
                 .onTapGesture { onClose() }
 
             VStack(spacing: Spacing.md) {
                 header
-                Divider().overlay(Color.kBorder.opacity(0.4))
+                Divider().overlay(Color.kBorder)
                 content
                 footer
             }
             .padding(Spacing.lg)
             .frame(maxWidth: 480)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurfaceElevated))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.kSurface))
             .overlay(
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .stroke(Color.kBorder.opacity(0.4), lineWidth: 1)
+                    .stroke(Color.kBorder, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(0.4), radius: 24, x: 0, y: 12)
+            .shadow(color: Color.black.opacity(0.45), radius: 16, x: 0, y: 12)
             .padding(.horizontal, Spacing.lg)
-            .transition(.scale(scale: 0.9).combined(with: .opacity))
+            .transition(.scale(scale: 0.97).combined(with: .opacity))
         }
         .task { await load() }
     }
@@ -132,7 +132,7 @@ struct SATStagingPopup: View {
                             toggle(item.id)
                         }
                         if item.id != items.last?.id {
-                            Divider().overlay(Color.kBorder.opacity(0.25))
+                            Divider().overlay(Color.kBorder)
                         }
                     }
                 }
@@ -159,7 +159,7 @@ struct SATStagingPopup: View {
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(config.tint))
             }
             .disabled(selected.isEmpty)
-            .opacity(selected.isEmpty ? 0.5 : 1)
+            .opacity(selected.isEmpty ? 0.4 : 1)
 
             Button(action: onClose) {
                 Text("Cancel")
@@ -167,7 +167,7 @@ struct SATStagingPopup: View {
                     .foregroundStyle(Color.kTextSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.kSurface))
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.kSurfaceElevated))
             }
         }
     }
@@ -226,10 +226,10 @@ private struct SATStagingRow: View {
     private var difficultyPill: some View {
         Text(SATCatalog.difficultyLabels[item.difficulty] ?? item.difficulty)
             .font(.kCaption2.weight(.bold))
-            .foregroundStyle(difficultyColor)
+            .foregroundStyle(.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
-            .background(Capsule().fill(difficultyColor.opacity(0.16)))
+            .background(Capsule().fill(difficultyColor))
     }
 
     private var metaLine: some View {

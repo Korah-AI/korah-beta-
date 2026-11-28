@@ -25,10 +25,8 @@ struct SATPracticeView: View {
 
                     difficultyChips
 
-                    sectionCard(SATCatalog.english, icon: "book.fill",
-                                gradient: Self.englishGradient)
-                    sectionCard(SATCatalog.math, icon: "sum",
-                                gradient: Self.mathGradient)
+                    sectionCard(SATCatalog.english, icon: "book.fill", tone: .kBlue)
+                    sectionCard(SATCatalog.math, icon: "sum", tone: .kGreen)
 
                     adaptiveSetCard
 
@@ -77,7 +75,7 @@ struct SATPracticeView: View {
             HStack(spacing: 6) {
                 Image(systemName: "square.stack.3d.up.fill")
                     .font(.subheadline.weight(.bold))
-                Text("Go To Questionbank")
+                Text("Go to question bank")
                     .font(.kSubheadline.weight(.bold))
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.bold))
@@ -87,7 +85,7 @@ struct SATPracticeView: View {
             .padding(.vertical, 9)
             .background(Capsule().fill(Self.chipBlue))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
     }
 
     // MARK: - Subtitle
@@ -105,38 +103,28 @@ struct SATPracticeView: View {
         NavigationLink {
             SATRushView()
         } label: {
-            ZStack(alignment: .topTrailing) {
-                Circle()
-                    .fill(Color.white.opacity(0.12))
-                    .frame(width: 140, height: 140)
-                    .offset(x: 40, y: -50)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "bolt.fill")
-                            .font(.caption2.weight(.bold))
-                        Text("PRACTICE RUSH")
-                            .font(.kCaption2.weight(.heavy))
-                            .kerning(1.2)
-                    }
-                    .foregroundStyle(Color.white.opacity(0.85))
-
-                    Text("Jump into a rush")
-                        .font(.kTitle2.weight(.bold))
-                        .foregroundStyle(.white)
-
-                    Text("Short-term studying - streaks - instant feedback")
-                        .font(.kFootnote)
-                        .foregroundStyle(Color.white.opacity(0.8))
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: "bolt.fill")
+                        .font(.caption.weight(.bold))
+                    Text("Practice rush")
+                        .font(.kFootnote.weight(.bold))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Spacing.lg)
+                .foregroundStyle(.white)
+
+                Text("Jump into a rush")
+                    .font(.kTitle2.weight(.bold))
+                    .foregroundStyle(.white)
+
+                Text("Short-term studying · streaks · instant feedback")
+                    .font(.kFootnote)
+                    .foregroundStyle(.white)
             }
-            .background(Self.rushGradient)
-            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous))
-            .shadow(color: Self.rushShadow, radius: 20, x: 0, y: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Spacing.lg)
+            .background(heroFill(Color.kOrange, watermark: "bolt.fill"))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
     }
 
     // MARK: - Difficulty chips
@@ -162,10 +150,10 @@ struct SATPracticeView: View {
                 .foregroundStyle(selected ? Color.white : color)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 9)
-                .background(Capsule().fill(selected ? AnyShapeStyle(color) : AnyShapeStyle(Color.kSurface)))
-                .overlay(Capsule().stroke(selected ? Color.clear : color.opacity(0.55), lineWidth: 1.5))
+                .background(Capsule().fill(selected ? color : Color.kSurface))
+                .overlay(Capsule().stroke(selected ? color : Color.kBorder, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
     }
 
     /// All → blue, Easy → green, Medium → orange, Hard → red.
@@ -180,18 +168,17 @@ struct SATPracticeView: View {
 
     // MARK: - Section cards (all four domains each)
 
-    private func sectionCard(_ section: SATSectionInfo, icon: String,
-                             gradient: LinearGradient) -> some View {
+    private func sectionCard(_ section: SATSectionInfo, icon: String, tone: Color) -> some View {
         VStack(spacing: 0) {
-            // Gradient header
+            // Header: title and icon in the section tone
             HStack(spacing: Spacing.sm) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(SATCatalog.sectionLabels[section.key] ?? section.label)
                         .font(.kTitle3.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(tone)
                     Text(headerLine(for: section))
                         .font(.kCaption)
-                        .foregroundStyle(Color.white.opacity(0.85))
+                        .foregroundStyle(Color.kTextSecondary)
                 }
                 Spacer()
                 Image(systemName: icon)
@@ -200,26 +187,19 @@ struct SATPracticeView: View {
                     .frame(width: 36, height: 36)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.white.opacity(0.2))
+                            .fill(tone)
                     )
             }
             .padding(Spacing.md)
-            .background(gradient)
 
             // Domain rows
-            ForEach(Array(section.domains.enumerated()), id: \.element.id) { index, domain in
-                if index > 0 {
-                    Divider().overlay(Color.kBorder.opacity(0.4))
-                }
-                domainRow(section: section, domain: domain)
+            ForEach(Array(section.domains.enumerated()), id: \.element.id) { _, domain in
+                Divider().overlay(Color.kBorder)
+                domainRow(domain: domain, tone: tone)
             }
         }
-        .background(Color.kSurface)
+        .kPanel(cornerRadius: CornerRadius.xl)
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous)
-                .stroke(Color.kBorder.opacity(0.6), lineWidth: 1)
-        )
     }
 
     private func headerLine(for section: SATSectionInfo) -> String {
@@ -229,7 +209,7 @@ struct SATPracticeView: View {
             : "\(section.domains.count) domains"
     }
 
-    private func domainRow(section: SATSectionInfo, domain: SATDomainInfo) -> some View {
+    private func domainRow(domain: SATDomainInfo, tone: Color) -> some View {
         Button {
             showBank = true
             Haptics.medium()
@@ -245,9 +225,9 @@ struct SATPracticeView: View {
 
                 let accuracy = accuracy(forDomain: domain)
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.kBorder.opacity(0.5))
+                    Capsule().fill(Color.kSurfaceElevated)
                     Capsule()
-                        .fill(section.key == "math" ? Color.kSuccess : Self.englishBlue)
+                        .fill(tone)
                         .frame(width: 64 * CGFloat(accuracy ?? 0) / 100)
                 }
                 .frame(width: 64, height: 6)
@@ -272,41 +252,31 @@ struct SATPracticeView: View {
             startQuery = SATQuery(questionIds: Array(missedIds.shuffled().prefix(10)))
             Haptics.medium()
         } label: {
-            ZStack(alignment: .topTrailing) {
-                Circle()
-                    .fill(Color.white.opacity(0.12))
-                    .frame(width: 140, height: 140)
-                    .offset(x: 40, y: -50)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "target")
-                            .font(.caption2.weight(.bold))
-                        Text("ADAPTIVE SET")
-                            .font(.kCaption2.weight(.heavy))
-                            .kerning(1.2)
-                    }
-                    .foregroundStyle(Color.white.opacity(0.85))
-
-                    Text(missedIds.isEmpty ? "Retry your misses" : "Drill your weak spots")
-                        .font(.kTitle2.weight(.bold))
-                        .foregroundStyle(.white)
-
-                    Text(missedIds.isEmpty
-                         ? "Miss a question and it'll land here to retry."
-                         : "\(min(10, missedIds.count)) questions · targets what you've missed")
-                        .font(.kFootnote)
-                        .foregroundStyle(Color.white.opacity(0.8))
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: "target")
+                        .font(.caption.weight(.bold))
+                    Text("Adaptive set")
+                        .font(.kFootnote.weight(.bold))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Spacing.lg)
+                .foregroundStyle(.white)
+
+                Text(missedIds.isEmpty ? "Retry your misses" : "Drill your weak spots")
+                    .font(.kTitle2.weight(.bold))
+                    .foregroundStyle(.white)
+
+                Text(missedIds.isEmpty
+                     ? "Miss a question and it'll land here to retry."
+                     : "\(min(10, missedIds.count)) questions · targets what you've missed")
+                    .font(.kFootnote)
+                    .foregroundStyle(.white)
             }
-            .background(Self.goldGradient)
-            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous))
-            .shadow(color: Self.goldShadow, radius: 20, x: 0, y: 8)
-            .opacity(missedIds.isEmpty ? 0.6 : 1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Spacing.lg)
+            .background(heroFill(Color.kAmber, watermark: "target"))
+            .opacity(missedIds.isEmpty ? 0.4 : 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
         .disabled(missedIds.isEmpty)
     }
 
@@ -343,35 +313,27 @@ struct SATPracticeView: View {
         return Int((Double(correct) / Double(attempts) * 100).rounded())
     }
 
+    // MARK: - Filled hero background
+
+    /// Solid tone card with a large SF Symbol watermark in the corner.
+    private func heroFill(_ tone: Color, watermark: String) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous)
+                .fill(tone)
+            Image(systemName: watermark)
+                .font(.system(size: 88, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.25))
+                .offset(x: 16, y: 16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.xl, style: .continuous))
+    }
+
     // MARK: - Palette
 
-    private static let englishBlue = Color(red: 0.38, green: 0.56, blue: 0.96)
-
-    // Practice Rush hero — a warm rose→amber sunset, distinct from the purple,
-    // blue and green used elsewhere on the screen.
-    private static let rushGradient = LinearGradient(
-        colors: [Color(red: 1.0, green: 0.37, blue: 0.49), Color(red: 1.0, green: 0.62, blue: 0.27)],
-        startPoint: .leading, endPoint: .trailing)
-    private static let rushShadow = Color(red: 1.0, green: 0.45, blue: 0.38).opacity(0.35)
-
-    // Adaptive set card — a solid amber→gold fill to match the Rush hero's
-    // fully-filled treatment.
-    private static let goldGradient = LinearGradient(
-        colors: [Color(red: 0.85, green: 0.54, blue: 0.02), Color(red: 0.98, green: 0.75, blue: 0.14)],
-        startPoint: .leading, endPoint: .trailing)
-    private static let goldShadow = Color(red: 0.98, green: 0.75, blue: 0.14).opacity(0.35)
-
     // Difficulty chip colours: All / Easy / Medium / Hard.
-    private static let chipBlue   = Color(red: 0.30, green: 0.56, blue: 0.96)
-    private static let chipGreen  = Color(red: 0.20, green: 0.72, blue: 0.48)
-    private static let chipOrange = Color(red: 0.96, green: 0.60, blue: 0.20)
-    private static let chipRed    = Color(red: 0.93, green: 0.35, blue: 0.35)
-
-    private static let englishGradient = LinearGradient(
-        colors: [Color(red: 0.30, green: 0.51, blue: 0.94), Color(red: 0.30, green: 0.71, blue: 0.91)],
-        startPoint: .leading, endPoint: .trailing)
-
-    private static let mathGradient = LinearGradient(
-        colors: [Color(red: 0.22, green: 0.65, blue: 0.45), Color(red: 0.36, green: 0.78, blue: 0.55)],
-        startPoint: .leading, endPoint: .trailing)
+    private static var chipBlue: Color { .kBlue }
+    private static var chipGreen: Color { .kGreen }
+    private static var chipOrange: Color { .kOrange }
+    private static var chipRed: Color { .kRed }
 }

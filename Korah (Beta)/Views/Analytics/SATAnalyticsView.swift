@@ -81,7 +81,7 @@ struct SATAnalyticsView: View {
                 staging = SATStagingConfig(
                     title: "Quick 10",
                     systemImage: "bolt.fill",
-                    tint: .kAccent,
+                    tint: .kBlue,
                     load: { await SATStaging.bank(SATQuery(sections: ["english", "math"], limit: 10, random: true)) })
             } label: {
                 Text("Try 10 questions")
@@ -94,6 +94,7 @@ struct SATAnalyticsView: View {
                             .fill(Color.korahPink)
                     )
             }
+            .buttonStyle(KPressStyle())
             .frame(maxWidth: 220)
             .padding(.top, Spacing.xs)
         }
@@ -118,19 +119,19 @@ struct SATAnalyticsView: View {
         }
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            sectionHeader("Study Time", systemImage: "clock.fill", tint: .satAmber)
+            sectionHeader("Study time", systemImage: "clock.fill", tint: .satAmber)
             timeDonuts
             difficultyTimeCard
         }
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            sectionHeader("Where You Lose Points", systemImage: "scope", tint: .satCoral)
+            sectionHeader("Where you lose points", systemImage: "scope", tint: .satCoral)
             costingCard
             pacingCard
         }
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            sectionHeader("Accuracy by Topic", systemImage: "chart.bar.xaxis", tint: .satTeal)
+            sectionHeader("Accuracy by topic", systemImage: "chart.bar.xaxis", tint: .satTeal)
             topicCard(section: "english", label: "Reading & Writing", tint: .satEnglishBlue)
             topicCard(section: "math", label: "Math", tint: .satMathGreen)
         }
@@ -164,7 +165,7 @@ struct SATAnalyticsView: View {
     private var statGrid: some View {
         let savedAction: (() -> Void)? = model.savedCount == 0 ? nil : {
             staging = SATStagingConfig(
-                title: "Saved Questions",
+                title: "Saved questions",
                 systemImage: "bookmark.fill",
                 tint: .kGold,
                 load: { await SATStaging.bookmarks() })
@@ -172,34 +173,34 @@ struct SATAnalyticsView: View {
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: Spacing.sm) {
             statCard(icon: "checkmark.circle.fill", tint: .satStatBlue,
                      value: "\(model.attemptedCount)",
-                     label: "Questions Attempted")
+                     label: "Questions attempted")
             statCard(icon: "target", tint: .kSuccess,
                      value: model.attemptedCount > 0 ? AnalyticsFormat.percent(model.accuracy) : "—",
                      label: "Accuracy")
             statCard(icon: "bookmark.fill", tint: .kGold,
                      value: "\(model.savedCount)",
-                     label: "Saved Questions",
+                     label: "Saved questions",
                      action: savedAction)
             statCard(icon: "flame.fill", tint: .satAmber,
                      value: "\(model.streak)",
-                     label: "Study Streak")
+                     label: "Study streak")
         }
     }
 
     @ViewBuilder
     private func statCard(icon: String, tint: Color, value: String, label: String,
                           action: (() -> Void)? = nil) -> some View {
-        let card = SATGradientCard(title: label, systemImage: icon, tint: tint, compact: true) {
+        let card = SATGradientCard(title: label, systemImage: icon, tint: tint, compact: true, filled: true) {
             Text(value)
                 .font(.jakarta(24, relativeTo: .title2).weight(.bold))
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
         }
         if let action {
             Button(action: action) { card }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
         } else {
             card
         }
@@ -211,7 +212,7 @@ struct SATAnalyticsView: View {
     private var goalPaceCard: some View {
         if let gap = model.pointsToGoal {
             SATGradientCard(title: "Goal pace",
-                            subtitle: gap <= 0 ? "Goal reached! 🎉" : "\(gap) points to go",
+                            subtitle: gap <= 0 ? "Goal reached" : "\(gap) points to go",
                             systemImage: "target",
                             tint: .kSuccess) {
                 HStack(spacing: Spacing.sm) {
@@ -301,8 +302,8 @@ struct SATAnalyticsView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(Capsule().fill(tint.opacity(0.12)))
-        .overlay(Capsule().stroke(tint.opacity(0.28), lineWidth: 1))
+        .background(Capsule().fill(Color.kSurfaceElevated))
+        .overlay(Capsule().stroke(Color.kBorder, lineWidth: 1))
     }
 
     // MARK: - Momentum
@@ -341,26 +342,25 @@ struct SATAnalyticsView: View {
     private func momentumColumn(title: String, attempts: Int, accuracy: Double?, highlighted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.kCaption2.weight(.bold))
-                .foregroundStyle(highlighted ? Color.satTeal : Color.kTextPrimary)
-                .textCase(.uppercase)
+                .font(.kCaption.weight(.bold))
+                .foregroundStyle(highlighted ? Color.white : Color.kTextSecondary)
             Text("\(attempts)")
                 .font(.jakarta(22, relativeTo: .title2).weight(.bold))
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(highlighted ? Color.white : Color.kTextPrimary)
                 .contentTransition(.numericText())
             Text(accuracy.map { "\(AnalyticsFormat.percent($0)) accuracy" } ?? "No attempts")
                 .font(.kCaption2)
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(highlighted ? Color.white : Color.kTextSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.sm)
         .background(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .fill(highlighted ? Color.satTeal.opacity(0.12) : Color.kSurface.opacity(0.6))
+                .fill(highlighted ? Color.satTeal : Color.kSurfaceElevated)
         )
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .stroke(highlighted ? Color.satTeal.opacity(0.28) : Color.kBorder.opacity(0.4), lineWidth: 1)
+                .stroke(highlighted ? Color.satTeal : Color.kBorder, lineWidth: 1)
         )
     }
 
@@ -469,13 +469,13 @@ struct SATAnalyticsView: View {
                             systemImage: "exclamationmark.triangle.fill",
                             tint: .satCoral) {
                 ForEach(Array(topics.enumerated()), id: \.element.id) { index, topic in
-                    let tint = Color.analyticsPalette[index % Color.analyticsPalette.count]
+                    let tint = Color.kTonePalette[index % Color.kTonePalette.count]
                     HStack(spacing: Spacing.sm) {
                         Text(String(format: "%02d", index + 1))
                             .font(.kCaption.bold().monospacedDigit())
-                            .foregroundStyle(tint)
+                            .foregroundStyle(.white)
                             .frame(width: 26, height: 26)
-                            .background(Circle().fill(tint.opacity(0.14)))
+                            .background(Circle().fill(tint))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(topic.skillName)
                                 .font(.kSubheadline.weight(.semibold))
@@ -561,7 +561,7 @@ struct SATAnalyticsView: View {
                         ForEach(domain.skills.prefix(3)) { skill in
                             HStack(spacing: 6) {
                                 Circle()
-                                    .fill(accuracyColor(skill.accuracy).opacity(0.8))
+                                    .fill(accuracyColor(skill.accuracy))
                                     .frame(width: 5, height: 5)
                                 Text(skill.skillName)
                                     .font(.kCaption2)
@@ -599,13 +599,13 @@ struct SATAnalyticsView: View {
                             systemImage: "zzz",
                             tint: .satIndigo) {
                 ForEach(Array(skills.enumerated()), id: \.element.id) { index, skill in
-                    let tint = Color.analyticsPalette[(index + 5) % Color.analyticsPalette.count]
+                    let tint = Color.kTonePalette[(index + 3) % Color.kTonePalette.count]
                     HStack(spacing: Spacing.sm) {
                         Image(systemName: "moon.zzz.fill")
                             .font(.caption)
-                            .foregroundStyle(tint)
+                            .foregroundStyle(.white)
                             .frame(width: 26, height: 26)
-                            .background(Circle().fill(tint.opacity(0.14)))
+                            .background(Circle().fill(tint))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(skill.skillName)
                                 .font(.kSubheadline.weight(.semibold))
@@ -794,7 +794,7 @@ private struct AnalyticsRangeDropdown: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                        .stroke(Color.korahPink.opacity(0.3), lineWidth: 1)
+                        .stroke(Color.kBorder, lineWidth: 1)
                 )
                 .kShadowMedium()
                 .transition(.scale(scale: 0.95, anchor: .top).combined(with: .opacity))
@@ -804,37 +804,17 @@ private struct AnalyticsRangeDropdown: View {
 }
 
 // MARK: - Analytics palette
-// The design-guide vivid palette (SATRushView.cardPalette order), rotated by
-// index so adjacent rows never share a hue.
+// Section + accent tones. Math is green, Reading and Writing is blue.
 
-extension Color {
-    static let analyticsPalette: [Color] = [
-        Color(red: 0.36, green: 0.42, blue: 0.95),  // indigo
-        Color(red: 0.95, green: 0.45, blue: 0.35),  // coral
-        Color(red: 0.20, green: 0.68, blue: 0.55),  // teal-green
-        Color(red: 0.85, green: 0.35, blue: 0.62),  // magenta
-        Color(red: 0.95, green: 0.62, blue: 0.20),  // amber
-        Color(red: 0.30, green: 0.70, blue: 0.78),  // cyan
-        Color(red: 0.55, green: 0.40, blue: 0.88),  // purple
-        Color(red: 0.90, green: 0.30, blue: 0.45),  // rose
-        Color(red: 0.40, green: 0.62, blue: 0.30),  // moss
-        Color(red: 0.20, green: 0.55, blue: 0.90),  // blue
-        Color(red: 0.93, green: 0.28, blue: 0.55),  // pink
-    ]
-}
-
-// Section + accent tints, mirroring the values ProfileView and the Rush
-// wizard already use (fileprivate there, so they're re-declared here).
 private extension Color {
-    static let satStatBlue = Color(red: 0.38, green: 0.56, blue: 0.96)
-    static let satTeal = Color(red: 0.20, green: 0.68, blue: 0.66)
-    static let satCoral = Color(red: 0.91, green: 0.36, blue: 0.27)
-    static let korahPink = Color(red: 0.93, green: 0.35, blue: 0.60)
-    static let satAmber = Color(red: 0.95, green: 0.62, blue: 0.20)
-    static let satIndigo = Color(red: 0.36, green: 0.42, blue: 0.95)
-    /// Subject-owned hues from the design guide: Math is green, R&W is blue.
-    static let satEnglishBlue = Color(red: 0.30, green: 0.51, blue: 0.94)
-    static let satMathGreen = Color(red: 0.22, green: 0.65, blue: 0.45)
+    static var satStatBlue: Color { .kBlue }
+    static var satTeal: Color { .kTeal }
+    static var satCoral: Color { .kRed }
+    static var korahPink: Color { .kPink }
+    static var satAmber: Color { .kOrange }
+    static var satIndigo: Color { .kBlue }
+    static var satEnglishBlue: Color { .kBlue }
+    static var satMathGreen: Color { .kGreen }
 }
 
 #Preview {

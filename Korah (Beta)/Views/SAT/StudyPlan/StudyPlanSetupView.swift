@@ -109,11 +109,10 @@ struct StudyPlanSetupView: View {
                     .padding(.vertical, 15)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(LinearGradient(colors: [stepTint, stepTint.lightened(by: 0.18)],
-                                                 startPoint: .leading, endPoint: .trailing))
+                            .fill(stepTint)
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KPressStyle())
             .disabled(!canAdvance)
             .opacity(canAdvance ? 1 : 0.4)
         }
@@ -134,9 +133,9 @@ struct StudyPlanSetupView: View {
     private var stepTint: Color {
         switch step {
         case 1: return Self.indigo
-        case 2: return Color(red: 0.20, green: 0.68, blue: 0.55)   // teal-green
-        case 3: return Color(red: 0.95, green: 0.62, blue: 0.20)   // amber
-        default: return .pink
+        case 2: return .kTeal
+        case 3: return .kAmber
+        default: return .kPink
         }
     }
 
@@ -155,11 +154,11 @@ struct StudyPlanSetupView: View {
             startCard(key: "practice", icon: "camera.viewfinder",
                       title: "I've taken a practice test",
                       blurb: "Share a screenshot of your report and Korah reads the scores",
-                      tint: Color(red: 0.20, green: 0.68, blue: 0.55))
+                      tint: .kTeal)
             startCard(key: "self", icon: "sparkles",
                       title: "I'm starting fresh",
                       blurb: "Rate your confidence and tell Korah what you want out of it",
-                      tint: Color(red: 0.95, green: 0.45, blue: 0.35))
+                      tint: .kOrange)
         }
     }
 
@@ -173,41 +172,40 @@ struct StudyPlanSetupView: View {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: icon)
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(selected ? tint : .white)
                     .frame(width: 44, height: 44)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color.white.opacity(0.22))
+                            .fill(selected ? Color.white : tint)
                     )
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.kHeadline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(selected ? Color.white : Color.kTextPrimary)
                     Text(blurb)
                         .font(.kCaption)
-                        .foregroundStyle(.white.opacity(0.9))
+                        .foregroundStyle(selected ? Color.white : Color.kTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(.white.opacity(selected ? 1 : 0.6))
+                    .foregroundStyle(selected ? Color.white : Color.kTextTertiary)
             }
             .padding(Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                LinearGradient(colors: [tint, tint.lightened(by: 0.18)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
+                    .fill(selected ? tint : Color.kSurface)
             )
-            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                    .stroke(.white.opacity(selected ? 0.9 : 0), lineWidth: 2)
+                    .stroke(selected ? tint : Color.kBorder, lineWidth: 1)
             )
             .scaleEffect(selected ? 1.01 : 1)
             .animation(KAnimation.quick, value: selected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KPressStyle())
     }
 
     // MARK: - Step 2: your level
@@ -249,7 +247,7 @@ struct StudyPlanSetupView: View {
 
             Text("Korah reads the scores and fills them in for you.")
                 .font(.kCaption)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.kTextSecondary)
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
 
@@ -273,13 +271,10 @@ struct StudyPlanSetupView: View {
                 .padding(Spacing.md)
                 .background(
                     RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                        .fill(
-                            LinearGradient(colors: [Self.indigo, Self.indigo.lightened(by: 0.18)],
-                                           startPoint: .leading, endPoint: .trailing)
-                        )
+                        .fill(Self.indigo)
                 )
             }
-            .opacity(analyzingScreenshot ? 0.6 : 1)
+            .opacity(analyzingScreenshot ? 0.4 : 1)
             .disabled(analyzingScreenshot)
             .onChange(of: pickedScreenshot) { _, item in
                 guard let item else { return }
@@ -289,7 +284,7 @@ struct StudyPlanSetupView: View {
             if let screenshotNote {
                 Text(screenshotNote)
                     .font(.kCaption)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.kTextSecondary)
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
             }
@@ -315,7 +310,7 @@ struct StudyPlanSetupView: View {
             withAnimation(KAnimation.quick) { screenshotImage = image }
             do {
                 let scores = try await StudyPlanGenerationService.shared.extractScores(from: image)
-                withAnimation(KAnimation.bouncy) {
+                withAnimation(KAnimation.quick) {
                     if let m = scores.mathScore { mathScore = m }
                     if let e = scores.englishScore { englishScore = e }
                     extractedDomains = scores.domains
@@ -345,7 +340,7 @@ struct StudyPlanSetupView: View {
 
             Text("Korah spends the most time on what you struggled with.")
                 .font(.kCaption)
-                .foregroundStyle(Color.kTextPrimary)
+                .foregroundStyle(Color.kTextSecondary)
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
 
@@ -368,18 +363,15 @@ struct StudyPlanSetupView: View {
             }
         }
         .padding(Spacing.md)
-        .background(
-            RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                .fill(Color.kSurface)
-        )
+        .kPanel(cornerRadius: CornerRadius.lg)
     }
 
     /// Red / amber / green, the same meaning the wizard's rating chips carry.
     private static func levelTint(_ level: Int) -> Color {
         switch level {
-        case 1: return Color(red: 0.90, green: 0.30, blue: 0.28)
-        case 3: return Color(red: 0.20, green: 0.68, blue: 0.42)
-        default: return Color(red: 0.95, green: 0.62, blue: 0.20)
+        case 1: return .kRed
+        case 3: return .kGreen
+        default: return .kAmber
         }
     }
 
@@ -393,8 +385,8 @@ struct StudyPlanSetupView: View {
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
 
-            confidenceGroup(label: "MATH", domains: SATCatalog.math.domains, offset: 0)
-            confidenceGroup(label: "READING & WRITING", domains: SATCatalog.english.domains, offset: 4)
+            confidenceGroup(label: "Math", domains: SATCatalog.math.domains, offset: 0)
+            confidenceGroup(label: "Reading & Writing", domains: SATCatalog.english.domains, offset: 4)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Anything specific you want out of this plan?")
@@ -428,9 +420,8 @@ struct StudyPlanSetupView: View {
     private func confidenceGroup(label: String, domains: [SATDomainInfo], offset: Int) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Text(label)
-                .font(.kCaption.weight(.bold))
-                .tracking(0.5)
-                .foregroundStyle(.white)
+                .font(.kHeadline)
+                .foregroundStyle(Color.kTextPrimary)
 
             ForEach(Array(domains.enumerated()), id: \.element.id) { index, domain in
                 confidenceRow(domain, tint: Self.chipPalette[(offset + index) % Self.chipPalette.count])
@@ -457,21 +448,18 @@ struct StudyPlanSetupView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(
-                                Capsule().fill(selected ? tint : tint.opacity(0.12))
+                                Capsule().fill(selected ? tint : Color.kSurfaceElevated)
                             )
                             .overlay(
-                                Capsule().stroke(tint.opacity(selected ? 0 : 0.28), lineWidth: 1)
+                                Capsule().stroke(selected ? tint : Color.kBorder, lineWidth: 1)
                             )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(KPressStyle())
                 }
             }
         }
         .padding(Spacing.sm)
-        .background(
-            RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .fill(Color.kSurface)
-        )
+        .kPanel(cornerRadius: CornerRadius.md)
     }
 
     // MARK: - Step 3: test date
@@ -492,11 +480,11 @@ struct StudyPlanSetupView: View {
                     HStack {
                         Image(systemName: "calendar")
                             .font(.headline)
-                            .foregroundStyle(selected ? .white : stepTint)
+                            .foregroundStyle(selected ? stepTint : .white)
                             .frame(width: 44, height: 44)
                             .background(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(selected ? Color.white.opacity(0.22) : stepTint.opacity(0.15))
+                                    .fill(selected ? Color.white : stepTint)
                             )
                         Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
                             .font(.kHeadline)
@@ -508,17 +496,14 @@ struct StudyPlanSetupView: View {
                     .padding(Spacing.md)
                     .background(
                         RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                            .fill(selected
-                                  ? AnyShapeStyle(LinearGradient(colors: [stepTint, stepTint.lightened(by: 0.18)],
-                                                                 startPoint: .leading, endPoint: .trailing))
-                                  : AnyShapeStyle(Color.kSurface))
+                            .fill(selected ? stepTint : Color.kSurface)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                            .stroke(selected ? .clear : stepTint.opacity(0.4), lineWidth: 1.5)
+                            .stroke(selected ? stepTint : Color.kBorder, lineWidth: 1)
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
             }
 
             Button {
@@ -528,11 +513,11 @@ struct StudyPlanSetupView: View {
                 HStack {
                     Image(systemName: "calendar.badge.plus")
                         .font(.headline)
-                        .foregroundStyle(customDate ? .white : stepTint)
+                        .foregroundStyle(customDate ? stepTint : .white)
                         .frame(width: 44, height: 44)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(customDate ? Color.white.opacity(0.22) : stepTint.opacity(0.15))
+                                .fill(customDate ? Color.white : stepTint)
                         )
                     Text("A different date")
                         .font(.kHeadline)
@@ -544,17 +529,14 @@ struct StudyPlanSetupView: View {
                 .padding(Spacing.md)
                 .background(
                     RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                        .fill(customDate
-                              ? AnyShapeStyle(LinearGradient(colors: [stepTint, stepTint.lightened(by: 0.18)],
-                                                             startPoint: .leading, endPoint: .trailing))
-                              : AnyShapeStyle(Color.kSurface))
+                        .fill(customDate ? stepTint : Color.kSurface)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                        .stroke(customDate ? .clear : stepTint.opacity(0.4), lineWidth: 1.5)
+                        .stroke(customDate ? stepTint : Color.kBorder, lineWidth: 1)
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KPressStyle())
 
             if customDate {
                 DatePicker("Test date",
@@ -564,11 +546,8 @@ struct StudyPlanSetupView: View {
                     .datePickerStyle(.graphical)
                     .tint(stepTint)
                     .padding(Spacing.sm)
-                    .background(
-                        RoundedRectangle(cornerRadius: CornerRadius.lg, style: .continuous)
-                            .fill(Color.kSurface)
-                    )
-                    .transition(.scale(scale: 0.95).combined(with: .opacity))
+                    .kPanel(cornerRadius: CornerRadius.lg)
+                    .transition(.scale(scale: 0.97).combined(with: .opacity))
             }
         }
         .onAppear {
@@ -603,19 +582,19 @@ struct StudyPlanSetupView: View {
                         } label: {
                             Text(label)
                                 .font(.kCaption.weight(.bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(selected ? Color.white : Color.kTextPrimary)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 44)
                                 .background(
                                     RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                                        .fill(selected ? AnyShapeStyle(Color.pink) : AnyShapeStyle(Color.kSurface))
+                                        .fill(selected ? Color.kPink : Color.kSurface)
                                 )
                                 .overlay(
                                     RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                                        .stroke(selected ? .clear : Color.kBorder, lineWidth: 1)
+                                        .stroke(selected ? Color.kPink : Color.kBorder, lineWidth: 1)
                                 )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(KPressStyle())
                     }
                 }
             }
@@ -623,14 +602,14 @@ struct StudyPlanSetupView: View {
             SnapSlider(title: "Hours per week",
                        options: Self.hourOptions,
                        value: intake.hoursPerWeek,
-                       tint: .pink,
+                       tint: .kPink,
                        format: { "\($0)h" }) { intake.hoursPerWeek = $0 }
                 .padding(.top, Spacing.xs)
 
             if !intake.studyDays.isEmpty {
                 Text(scheduleSummary)
                     .font(.kSubheadline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.kTextSecondary)
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
                     .padding(.top, Spacing.xs)
@@ -655,7 +634,6 @@ struct StudyPlanSetupView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 120, height: 120)
-                .shadow(color: Color.kGlow, radius: 12)
                 .modifier(FloatingModifier())
 
             Text("Building your plan...")
@@ -699,16 +677,15 @@ struct StudyPlanSetupView: View {
                     StudyPlanFeedbackCard(feedback: plan.feedback)
 
                     HStack(spacing: Spacing.sm) {
-                        previewStat(value: "\(plan.sessions.count)", label: "SESSIONS", tint: Self.indigo)
-                        previewStat(value: "\(plan.hoursPerWeek)h", label: "PER WEEK", tint: .pink)
-                        previewStat(value: "\(weeksUntilTest(plan))", label: "WEEKS", tint: Color(red: 0.95, green: 0.62, blue: 0.20))
+                        previewStat(value: "\(plan.sessions.count)", label: "Sessions", tint: Self.indigo)
+                        previewStat(value: "\(plan.hoursPerWeek)h", label: "Per week", tint: .kPink)
+                        previewStat(value: "\(weeksUntilTest(plan))", label: "Weeks", tint: .kAmber)
                     }
 
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("YOUR FIRST WEEK")
-                            .font(.kCaption.weight(.bold))
-                            .tracking(0.5)
-                            .foregroundStyle(Color.kTextTertiary)
+                        Text("Your first week")
+                            .font(.kHeadline)
+                            .foregroundStyle(Color.kTextPrimary)
                         ForEach(firstWeek(plan)) { session in
                             StudyPlanSessionRow(session: session, showsDate: true)
                         }
@@ -728,11 +705,10 @@ struct StudyPlanSetupView: View {
                         .padding(.vertical, 15)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(LinearGradient(colors: [Self.indigo, Self.indigo.lightened(by: 0.18)],
-                                                     startPoint: .leading, endPoint: .trailing))
+                                .fill(Self.indigo)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(KPressStyle())
 
                 Button("Rebuild it") {
                     generate()
@@ -749,23 +725,18 @@ struct StudyPlanSetupView: View {
         VStack(spacing: 2) {
             Text(value)
                 .font(.jakarta(26, relativeTo: .title).weight(.bold))
-                .foregroundStyle(tint)
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.kCaption2.weight(.semibold))
-                .tracking(0.5)
-                .foregroundStyle(Color.kTextTertiary)
+                .font(.kCaption.weight(.semibold))
+                .foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.sm)
         .background(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .fill(tint.opacity(0.12))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .stroke(tint.opacity(0.28), lineWidth: 1)
+                .fill(tint)
         )
     }
 
@@ -848,20 +819,13 @@ struct StudyPlanSetupView: View {
 
     // MARK: - Constants
 
-    static let indigo = Color(red: 0.36, green: 0.42, blue: 0.95)
-    private static let mathTint = Color(red: 0.22, green: 0.65, blue: 0.45)
-    private static let englishTint = Color(red: 0.30, green: 0.51, blue: 0.94)
+    /// The planner's own tone (kept under its old name; callers in
+    /// StudyPlanView read it too).
+    static var indigo: Color { .kBlue }
+    private static var mathTint: Color { .kGreen }
+    private static var englishTint: Color { .kBlue }
 
-    private static let chipPalette: [Color] = [
-        Color(red: 0.36, green: 0.42, blue: 0.95),  // indigo
-        Color(red: 0.95, green: 0.45, blue: 0.35),  // coral
-        Color(red: 0.20, green: 0.68, blue: 0.55),  // teal-green
-        Color(red: 0.85, green: 0.35, blue: 0.62),  // magenta
-        Color(red: 0.95, green: 0.62, blue: 0.20),  // amber
-        Color(red: 0.30, green: 0.70, blue: 0.78),  // cyan
-        Color(red: 0.55, green: 0.40, blue: 0.88),  // purple
-        Color(red: 0.20, green: 0.55, blue: 0.90),  // blue
-    ]
+    private static var chipPalette: [Color] { Color.kTonePalette }
 
     private static let hourOptions = [2, 3, 4, 5, 6, 8, 10, 12]
 
