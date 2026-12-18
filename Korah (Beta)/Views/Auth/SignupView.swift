@@ -39,34 +39,26 @@ struct SignupView: View {
             TwinklingStarsBackground(starCount: 100)
                 .ignoresSafeArea()
             
-            ScrollView {
-                VStack {
-                    Spacer(minLength: 40)
-                    
-                    // Main Bento Card
+            // Main Bento Card
                     VStack(spacing: 28) {
                         // Top Icon (Korah Mascot)
-                        Image("korahimg")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 100, height: 100)
-                            .kShadowGlow()
-                        
+                        AuthLogo(size: 100)
+
                         // Title
                         VStack(spacing: 8) {
                             Text("Create Account")
                                 .font(.system(size: 32, weight: .semibold, design: .rounded))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.kCardInk)
                             Text("Join Korah and study smarter")
                                 .font(.system(size: 15))
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(Color.kCardInkSoft)
                         }
                         
                         // Form Fields
                         VStack(spacing: 16) {
                             BentoInputField(
                                 text: $firstName,
-                                placeholder: "First Name",
+                                placeholder: "Display Name",
                                 isSecure: false,
                                 focused: $focusedField,
                                 field: .firstName
@@ -125,19 +117,19 @@ struct SignupView: View {
                             Button(action: handleSignup) {
                                 Group {
                                     if authManager.isLoading {
-                                        ProgressView().tint(.white)
+                                        ProgressView().tint(Color.kBackground)
                                     } else {
                                         Text("Create Account")
                                     }
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.black.opacity(0.4))
+                                .background(Color.kCardInk)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.kBackground)
                                 .font(.system(size: 18, weight: .medium))
                             }
-                            .buttonStyle(BentoGlowingButtonStyle())
+                            .buttonStyle(KPressStyle())
                             .disabled(!isFormValid || authManager.isLoading)
                             
                             Button(action: handleGoogleSignIn) {
@@ -150,9 +142,10 @@ struct SignupView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.black.opacity(0.3))
+                                .background(Color.kCardGreyRaised)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.kCardGreyStroke, lineWidth: 1))
+                                .foregroundStyle(Color.kCardInk)
                                 .font(.system(size: 18, weight: .medium))
                             }
                             .disabled(authManager.isLoading)
@@ -167,9 +160,10 @@ struct SignupView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.black.opacity(0.3))
+                                .background(Color.kCardGreyRaised)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.kCardGreyStroke, lineWidth: 1))
+                                .foregroundStyle(Color.kCardInk)
                                 .font(.system(size: 18, weight: .medium))
                             }
                             .disabled(authManager.isLoading)
@@ -186,47 +180,28 @@ struct SignupView: View {
                         // Footer
                         HStack(spacing: 4) {
                             Text("Already have an account?")
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(Color.kCardInkSoft)
                             
                             Button("Sign in") { dismiss() }
                                 .fontWeight(.semibold)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.kCardInk)
                         }
                         .font(.system(size: 14))
                     }
                     .padding(.horizontal, 32)
                     .padding(.vertical, 40)
                     .background {
-                        if #available(iOS 18.0, *) {
-                            RoundedRectangle(cornerRadius: 48, style: .continuous)
-                                .fill(.clear)
-                                .glassEffect(
-                                    .regular.tint(.white.opacity(0.05)),
-                                    in: .rect(cornerRadius: 48)
-                                )
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 48, style: .continuous)
-                                        .stroke(.white.opacity(0.1), lineWidth: 1)
-                                }
-                        } else {
-                            RoundedRectangle(cornerRadius: 48, style: .continuous)
-                                .fill(Color.white.opacity(0.03))
-                                .background(.ultraThinMaterial.opacity(0.4))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 48, style: .continuous)
-                                        .stroke(.white.opacity(0.1), lineWidth: 1)
-                                }
-                        }
+                        RoundedRectangle(cornerRadius: 48, style: .continuous)
+                            .fill(Color.kCardGrey)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 48, style: .continuous)
+                                    .stroke(Color.kCardGreyStroke, lineWidth: 1)
+                            }
                     }
                     .padding(.horizontal, 24)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 40)
-                    
-                    Spacer(minLength: 40)
-                }
-            }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
         .onAppear {
@@ -282,9 +257,9 @@ private struct BentoInputField: View {
         ZStack(alignment: .trailing) {
             Group {
                 if isSecure {
-                    SecureField("", text: $text, prompt: Text(placeholder).foregroundStyle(.white.opacity(0.3)))
+                    SecureField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kTextTertiary))
                 } else {
-                    TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(.white.opacity(0.3)))
+                    TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kTextTertiary))
                         .textInputAutocapitalization(placeholder.contains("Name") ? .words : .never)
                         .keyboardType(placeholder.contains("Email") ? .emailAddress : .default)
                         .autocorrectionDisabled()
@@ -293,14 +268,14 @@ private struct BentoInputField: View {
             .focused(focused, equals: field)
             .padding(.horizontal, 20)
             .frame(height: 60)
-            .background(Color.white.opacity(0.05))
+            .background(Color.kCardGreyRaised)
             .clipShape(RoundedRectangle(cornerRadius: 18))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.kCardInk)
             .font(.system(size: 16))
             
             if showHelpIcon {
                 Image(systemName: "questionmark.circle.fill")
-                    .foregroundStyle(.white.opacity(0.2))
+                    .foregroundStyle(Color.kTextTertiary)
                     .padding(.trailing, 14)
                     .font(.system(size: 16))
             }

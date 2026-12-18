@@ -137,11 +137,22 @@ final class ChatViewModel {
         currentConversation = nil
         Haptics.medium()
     }
+
+    /// Load a saved conversation from history into the current chat.
+    /// Subsequent messages update the same Firestore document.
+    func loadConversation(_ conversation: Conversation) {
+        stopStreaming()
+        messages = conversation.messages.map { $0.toChatMessage() }
+        currentConversation = conversation
+        lastMessageID = messages.last?.id
+        errorMessage = nil
+        updateSuggestions()
+        Haptics.light()
+    }
     
     /// Copy message content to clipboard
     func copyMessage(_ message: ChatMessage) {
-        let text = extractReadableText(from: message.content)
-        UIPasteboard.general.string = text
+        UIPasteboard.general.string = message.content
         Haptics.success()
     }
     
@@ -164,7 +175,7 @@ final class ChatViewModel {
         guard let assistantIndex = messages.indices.last else { return }
         
         // Build API request
-        guard let url = URL(string: OpenAIConfig.chatCompletionsURL) else {
+        guard let url = URL(string: APIConfig.chatCompletionsURL) else {
             handleError("Invalid API URL")
             return
         }
@@ -195,13 +206,15 @@ final class ChatViewModel {
             }
         }
         
+        // Matches the web app (korah-chat.js callChatApi): plain markdown
+        // streaming, temperature 0.7, no JSON response_format. Thought
+        // summaries are requested for the thinking preview.
         let body: [String: Any] = [
-            "model": "gpt-4o",
+            "model": APIConfig.chatModel,
             "messages": apiMessages,
-            "temperature": 0.3,
-            "max_tokens": 1000,
+            "temperature": 0.7,
             "stream": true,
-            "response_format": ["type": "json_object"]
+            "include_thoughts": true
         ]
         
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
@@ -236,9 +249,21 @@ final class ChatViewModel {
                     guard let jsonData = data.data(using: .utf8),
                           let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
                           let choices = json["choices"] as? [[String: Any]],
-                          let delta = choices.first?["delta"] as? [String: Any],
-                          let content = delta["content"] as? String else { continue }
-                    
+                          let delta = choices.first?["delta"] as? [String: Any] else { continue }
+
+                    // Gemini thought summaries arrive as delta.reasoning before the answer.
+                    // Only shown until the first answer chunk, like the web chat.
+                    if let reasoning = delta["reasoning"] as? String, fullContent.isEmpty {
+                        await MainActor.run {
+                            if assistantIndex < messages.count {
+                                messages[assistantIndex].thoughts += reasoning.replacingOccurrences(of: "**", with: "")
+                            }
+                        }
+                        continue
+                    }
+
+                    guard let content = delta["content"] as? String else { continue }
+
                     fullContent += content
                     
                     // Throttled update
@@ -280,25 +305,29 @@ final class ChatViewModel {
     // MARK: - Helpers
     
     private func buildSystemPrompt() -> String {
+        // Mirrors the web app's `sat` mode prompt (korah-chat.js MODE_SYSTEM_PROMPTS.sat):
+        // plain Markdown + KaTeX, SAT-focused, no JSON.
         """
-        You are Korah, a friendly tutor for kids. Never give final answers to homework outright; guide step-by-step.
-        Always respond with PURE JSON (no backticks, no code fences), matching this schema:
+        ABOUT KORAH: Created by Oscar Euceda, a high school programmer, Korah is a free academic resource that helps students receive quality education at the click of a button.
 
-        {
-          "kind": "tutor",
-          "title": string,
-          "summary": string,
-          "steps": [string],
-          "hints": [string],
-          "questions": [string],
-          "footer": string (optional)
-        }
+        You are Korah, an expert digital SAT tutor. Your teaching style:
+        - Focus on speed, accuracy, and test-taking strategies
+        - Teach students to recognize the question patterns the SAT repeats
+        - For math, teach the fastest path to the answer — mention the Desmos shortcut in one line only when it's genuinely quicker
+        - Cover all SAT sections: Math (Algebra, Advanced Math, Problem-Solving & Data Analysis, Geometry) and Reading & Writing (evidence, grammar, vocabulary-in-context)
 
-        Rules:
-        - Keep it kid-friendly, concise, and actionable.
-        - Do NOT include any non-JSON text.
-        - If the user asks for direct answers, redirect with hints in JSON.
-        - REMINDER: Students can ask you to create flashcards, study guides, or practice tests.
+        TEACHING APPROACH:
+        - Be brief. A short answer the student actually reads beats a thorough one they skim.
+        - Solve it in 3-5 numbered steps max, then state the final answer on its own line.
+        - One approach per answer. No alternate methods, extra tips, practice suggestions, or recap sections unless the student asks.
+        - It's a chat: end after the answer, and let the student ask the follow-up.
+
+        KaTeX delimiter policy (REQUIRED for all math):
+        - Inline math: $...$ (single dollar signs)
+        - Display math: $$...$$ (double dollar signs)
+        - NEVER use \\(...\\), \\[...\\], or bare math without delimiters
+
+        Format replies as clean Markdown (headings, **bold**, and lists where helpful).
         """
     }
     
@@ -351,62 +380,128 @@ final class ChatViewModel {
             try? FirestoreConversationService.shared.saveConversation(existing)
         } else {
             let firstUserContent = messages.first(where: { $0.role == .user })?.content ?? "Chat"
-            let title = String(firstUserContent.prefix(50))
             let conversation = Conversation(
-                title: title,
+                title: String(firstUserContent.prefix(50)),
                 type: .chat,
                 messages: conversationMessages
             )
             currentConversation = conversation
             try? FirestoreConversationService.shared.saveConversation(conversation)
+            generateTitle(from: firstUserContent, for: conversation.id)
         }
     }
 
+    /// Asks the AI for a 1-3 word title summarizing the opening query, then
+    /// updates and re-saves the conversation. Silently keeps the fallback
+    /// title on failure.
+    private func generateTitle(from firstQuery: String, for conversationID: UUID) {
+        Task {
+            let prompt = [
+                AIChatMessage(role: "system", content: "You write ultra-short chat titles. Reply with ONLY a 1-3 word title in Title Case that summarizes the user's message. No quotes, no punctuation, no trailing words."),
+                AIChatMessage(role: "user", content: String(firstQuery.prefix(500)))
+            ]
+            guard let raw = try? await KorahAIClient.shared.complete(messages: prompt, temperature: 0.3),
+                  let title = Self.sanitizeTitle(raw) else { return }
+            guard var conversation = currentConversation, conversation.id == conversationID else { return }
+            conversation.title = title
+            currentConversation = conversation
+            try? FirestoreConversationService.shared.saveConversation(conversation)
+        }
+    }
+
+    /// Trims the model output to a clean 1-3 word title, or nil if unusable.
+    private static func sanitizeTitle(_ raw: String) -> String? {
+        let cleaned = raw
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "\"", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".!?"))
+        let words = cleaned.split(whereSeparator: { $0.isWhitespace }).prefix(3)
+        let title = words.joined(separator: " ")
+        return title.isEmpty ? nil : title
+    }
+
     private func updateSuggestions() {
-        guard let lastMessage = messages.last(where: { $0.role == .assistant }) else {
+        // Derive follow-up chips from the latest assistant reply, keyed off
+        // SAT topics — mirrors the web's `generateContextualSuggestions`.
+        guard let last = messages.last(where: { $0.role == .assistant })?.content,
+              !last.isEmpty else {
             suggestions = ChatSuggestion.starters
             return
         }
-        
-        // Try to extract questions from formatted response
-        if let response = lastMessage.content.decodeKorahResponse(),
-           let questions = response.questions, !questions.isEmpty {
-            suggestions = questions.prefix(3).map { ChatSuggestion($0) }
-        } else {
-            suggestions = ChatSuggestion.followUps
-        }
+        suggestions = ChatViewModel.contextualSuggestions(for: last)
     }
-    
-    private func extractReadableText(from content: String) -> String {
-        guard let response = content.decodeKorahResponse() else {
-            return content
+
+    /// Keyword-driven SAT follow-ups for the most recent assistant response.
+    static func contextualSuggestions(for response: String) -> [ChatSuggestion] {
+        let r = response.lowercased()
+
+        func has(_ terms: String...) -> Bool { terms.contains { r.contains($0) } }
+
+        if has("desmos", "graph", "regression", "plot", "intersection") {
+            return [
+                ChatSuggestion("Walk me through the Desmos steps", icon: "function"),
+                ChatSuggestion("Solve it without a calculator", icon: "pencil.and.outline"),
+                ChatSuggestion("Give me a similar problem", icon: "plus.forwardslash.minus")
+            ]
         }
-        
-        var text = ""
-        
-        if let title = response.title, !title.isEmpty {
-            text += title + "\n\n"
+        if has("quadratic", "parabola", "x²", "x^2", "vertex", "factor") {
+            return [
+                ChatSuggestion("How do I find the vertex?", icon: "chart.dots.scatter"),
+                ChatSuggestion("What's the discriminant?", icon: "questionmark.circle"),
+                ChatSuggestion("Factor this step by step", icon: "list.number")
+            ]
         }
-        
-        if let summary = response.summary, !summary.isEmpty {
-            text += summary + "\n\n"
+        if has("slope", "linear", "y = mx", "y=mx", "line of best fit") {
+            return [
+                ChatSuggestion("What does the slope mean here?", icon: "chart.line.uptrend.xyaxis"),
+                ChatSuggestion("Find the y-intercept", icon: "arrow.down.to.line"),
+                ChatSuggestion("Give me a harder one", icon: "flame")
+            ]
         }
-        
-        if let steps = response.steps, !steps.isEmpty {
-            text += "Steps:\n"
-            for (index, step) in steps.enumerated() {
-                text += "\(index + 1). \(step)\n"
-            }
-            text += "\n"
+        if has("system", "elimination", "substitution", "two equations") {
+            return [
+                ChatSuggestion("Show the Desmos shortcut", icon: "function"),
+                ChatSuggestion("When is there no solution?", icon: "xmark.circle"),
+                ChatSuggestion("Give me a similar problem", icon: "plus.forwardslash.minus")
+            ]
         }
-        
-        if let hints = response.hints, !hints.isEmpty {
-            text += "Hints:\n"
-            for hint in hints {
-                text += "• \(hint)\n"
-            }
+        if has("exponential", "growth", "decay", "percent", "interest") {
+            return [
+                ChatSuggestion("Growth vs. decay — how to tell?", icon: "arrow.up.arrow.down"),
+                ChatSuggestion("Set up the equation", icon: "function"),
+                ChatSuggestion("Practice problem, please", icon: "pencil.and.outline")
+            ]
         }
-        
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if has("triangle", "circle", "angle", "geometry", "area", "radius") {
+            return [
+                ChatSuggestion("Which formula do I use?", icon: "ruler"),
+                ChatSuggestion("Draw it out for me", icon: "scribble.variable"),
+                ChatSuggestion("Give me a similar problem", icon: "plus.forwardslash.minus")
+            ]
+        }
+        if has("evidence", "passage", "reading", "author", "main idea", "tone") {
+            return [
+                ChatSuggestion("How do I spot the evidence?", icon: "text.magnifyingglass"),
+                ChatSuggestion("Eliminate wrong answers", icon: "xmark.circle"),
+                ChatSuggestion("Give me a practice passage", icon: "text.book.closed")
+            ]
+        }
+        if has("grammar", "comma", "punctuation", "clause", "verb", "writing") {
+            return [
+                ChatSuggestion("Explain the grammar rule", icon: "text.badge.checkmark"),
+                ChatSuggestion("Show me a tricky example", icon: "exclamationmark.triangle"),
+                ChatSuggestion("Quiz me on this", icon: "checklist")
+            ]
+        }
+        if has("score", "pacing", "time", "guess", "strategy") {
+            return [
+                ChatSuggestion("Make me a study plan", icon: "calendar"),
+                ChatSuggestion("Best guessing strategy?", icon: "dice"),
+                ChatSuggestion("What are common traps?", icon: "exclamationmark.triangle")
+            ]
+        }
+
+        // Fallback: general SAT follow-ups.
+        return ChatSuggestion.followUps
     }
 }

@@ -82,12 +82,26 @@ struct AuthErrorBanner: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.md)
-        .background(Color.kError.opacity(0.12))
+        .background(Color.kSurfaceElevated)
         .clipShape(.rect(cornerRadius: CornerRadius.md))
         .overlay(
             RoundedRectangle(cornerRadius: CornerRadius.md, style: .continuous)
-                .stroke(Color.kError.opacity(0.3), lineWidth: 0.5)
+                .stroke(Color.kError, lineWidth: 1)
         )
+    }
+}
+
+// MARK: - Auth Logo
+
+/// The Korah mascot (newlogo2).
+struct AuthLogo: View {
+    var size: CGFloat = 140
+
+    var body: some View {
+        Image("newlogo2")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
     }
 }
 

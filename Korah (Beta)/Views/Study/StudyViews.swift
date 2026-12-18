@@ -72,9 +72,8 @@ struct StudyHomeView: View {
                         .frame(maxWidth: .infinity)
                         .background(
                             RoundedRectangle(cornerRadius: CornerRadius.button, style: .continuous)
-                                .fill(LinearGradient.kPurpleGradient)
+                                .fill(Color.kAccent)
                         )
-                        .kShadowGlow()
                         .padding(.horizontal)
                 }
 
@@ -117,7 +116,7 @@ struct StudyHomeView: View {
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 16)
                                             .foregroundStyle(.white)
-                                            .kGlassEffect(cornerRadius: CornerRadius.button)
+                                            .kPanel(cornerRadius: CornerRadius.button)
                                             .kShadowSubtle()
                                         }
                                         
@@ -132,7 +131,7 @@ struct StudyHomeView: View {
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 16)
                                             .foregroundStyle(.white)
-                                            .kGlassEffect(cornerRadius: CornerRadius.button)
+                                            .kPanel(cornerRadius: CornerRadius.button)
                                             .kShadowSubtle()
                                         }
                                         
@@ -147,7 +146,7 @@ struct StudyHomeView: View {
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 16)
                                             .foregroundStyle(.white)
-                                            .kGlassEffect(cornerRadius: CornerRadius.button)
+                                            .kPanel(cornerRadius: CornerRadius.button)
                                             .kShadowSubtle()
                                         }
                                     }
@@ -391,12 +390,15 @@ struct StudyHomeView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Study")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.7)
+                    HStack(spacing: 6) {
+                        Image("newlogo2")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 24)
+                        Text("Study")
+                            .font(.kHeadline)
+                            .foregroundStyle(Color.kTextPrimary)
+                    }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

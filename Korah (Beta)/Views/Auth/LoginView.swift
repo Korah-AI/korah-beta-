@@ -16,27 +16,19 @@ struct LoginView: View {
             TwinklingStarsBackground(starCount: 100)
                 .ignoresSafeArea()
             
-            ScrollView {
-                VStack {
-                    Spacer(minLength: 50)
-                    
-                    // Main Bento Card
+            // Main Bento Card
                     VStack(spacing: 12) {
                         // Top Icon (Korah Mascot)
-                        Image("korahimg")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 150, height: 150)
-                            .kShadowGlow()
-                        
+                        AuthLogo(size: 150)
+
                         // Title
-                        Text("Korah")
+                        Text("Korah AI")
                             .font(.system(size: 38, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.white)
-                        
+                            .foregroundStyle(Color.kCardInk)
+
                         HStack(spacing: 4) {
-                            Text("Study Smarter, Not Harder")
-                                .foregroundStyle(.white.opacity(0.6))
+                            Text("The Most Goated SAT Prep.")
+                                .foregroundStyle(Color.kCardInkSoft)
                                 .padding(.bottom, 10)
                         }
                         .font(.system(size: 18))
@@ -66,19 +58,19 @@ struct LoginView: View {
                             Button(action: handleLogin) {
                                 Group {
                                     if authManager.isLoading {
-                                        ProgressView().tint(.white)
+                                        ProgressView().tint(Color.kBackground)
                                     } else {
                                         Text("Sign in")
                                     }
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.black.opacity(0.4))
+                                .background(Color.kCardInk)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.kBackground)
                                 .font(.system(size: 18, weight: .medium))
                             }
-                            .buttonStyle(BentoGlowingButtonStyle())
+                            .buttonStyle(KPressStyle())
                             .disabled(email.isEmpty || password.isEmpty || authManager.isLoading)
                             
                             Button(action: handleGoogleSignIn) {
@@ -91,9 +83,10 @@ struct LoginView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.black.opacity(0.3))
+                                .background(Color.kCardGreyRaised)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.kCardGreyStroke, lineWidth: 1))
+                                .foregroundStyle(Color.kCardInk)
                                 .font(.system(size: 18, weight: .medium))
                             }
                             .disabled(authManager.isLoading)
@@ -108,9 +101,10 @@ struct LoginView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 60)
-                                .background(Color.black.opacity(0.3))
+                                .background(Color.kCardGreyRaised)
                                 .clipShape(RoundedRectangle(cornerRadius: 30))
-                                .foregroundStyle(.white)
+                                .overlay(RoundedRectangle(cornerRadius: 30).stroke(Color.kCardGreyStroke, lineWidth: 1))
+                                .foregroundStyle(Color.kCardInk)
                                 .font(.system(size: 18, weight: .medium))
                             }
                             .disabled(authManager.isLoading)
@@ -127,12 +121,12 @@ struct LoginView: View {
                         // Footer
                         HStack(spacing: 4) {
                             Text("Don't have an account?")
-                                .foregroundStyle(.white.opacity(0.6))
+                                .foregroundStyle(Color.kCardInkSoft)
                             
                             NavigationLink(destination: SignupView()) {
                                 Text("Sign up, it's free!")
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(Color.kCardInk)
                             }
                         }
                         .font(.system(size: 14))
@@ -140,36 +134,17 @@ struct LoginView: View {
                     .padding(.horizontal, 40)
                     .padding(.vertical, 48)
                     .background {
-                        if #available(iOS 18.0, *) {
-                            RoundedRectangle(cornerRadius: 56, style: .continuous)
-                                .fill(.clear)
-                                .glassEffect(
-                                    .regular.tint(.white.opacity(0.05)),
-                                    in: .rect(cornerRadius: 56)
-                                )
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 56, style: .continuous)
-                                        .stroke(.white.opacity(0.1), lineWidth: 1)
-                                }
-                        } else {
-                            RoundedRectangle(cornerRadius: 56, style: .continuous)
-                                .fill(Color.white.opacity(0.03))
-                                .background(.ultraThinMaterial.opacity(0.4))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 56, style: .continuous)
-                                        .stroke(.white.opacity(0.1), lineWidth: 1)
-                                }
-                        }
+                        RoundedRectangle(cornerRadius: 56, style: .continuous)
+                            .fill(Color.kCardGrey)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 56, style: .continuous)
+                                    .stroke(Color.kCardGreyStroke, lineWidth: 1)
+                            }
                     }
                     .padding(.horizontal, 24)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 40)
-                    
-                    Spacer(minLength: 80)
-                }
-            }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .toolbarBackground(.hidden, for: .navigationBar)
         .onAppear {
             withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) {
@@ -220,9 +195,9 @@ private struct BentoInputField: View {
         ZStack(alignment: .trailing) {
             Group {
                 if isSecure {
-                    SecureField("", text: $text, prompt: Text(placeholder).foregroundStyle(.white.opacity(0.3)))
+                    SecureField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kTextTertiary))
                 } else {
-                    TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(.white.opacity(0.3)))
+                    TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Color.kTextTertiary))
                         .textInputAutocapitalization(.never)
                         .keyboardType(placeholder.contains("Email") ? .emailAddress : .default)
                         .autocorrectionDisabled()
@@ -231,75 +206,17 @@ private struct BentoInputField: View {
             .focused(focused, equals: field)
             .padding(.horizontal, 24)
             .frame(height: 64)
-            .background(Color.white.opacity(0.05))
+            .background(Color.kCardGreyRaised)
             .clipShape(RoundedRectangle(cornerRadius: 20))
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.kCardInk)
             .font(.system(size: 17))
             
             if showHelpIcon {
                 Image(systemName: "questionmark.circle.fill")
-                    .foregroundStyle(.white.opacity(0.2))
+                    .foregroundStyle(Color.kTextTertiary)
                     .padding(.trailing, 16)
                     .font(.system(size: 18))
             }
         }
-    }
-}
-
-// MARK: - Animated Button Style
-
-struct BentoGlowingButtonStyle: ButtonStyle {
-    @State private var rotation: Double = 0
-    @State private var dashPhase: CGFloat = 0
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .overlay {
-                    ZStack {
-                        // Rainbow rotating gradient stroke with dash
-                        RoundedRectangle(cornerRadius: 30)
-                            .stroke(
-                                AngularGradient(
-                                    colors: [
-                                        .red, .orange, .yellow, .green, .mint, .teal, .blue, .indigo, .purple, .pink, .red
-                                    ],
-                                    center: .center,
-                                    angle: .degrees(rotation)
-                                ),
-                                style: StrokeStyle(
-                                    lineWidth: 3,
-                                    lineCap: .round,
-                                    lineJoin: .round,
-                                    dash: [40, 400],
-                                    dashPhase: dashPhase
-                                )
-                            )
-                            .blur(radius: 0.5)
-
-                        // Subtle angular glow accent with reduced opacity
-                        RoundedRectangle(cornerRadius: 30)
-                            .stroke(
-                                AngularGradient(
-                                    colors: [.clear, .white.opacity(0.25), .clear],
-                                    center: .center,
-                                    angle: .degrees(rotation)
-                                ),
-                                lineWidth: 2
-                            )
-                            .blur(radius: 2)
-                    }
-                }
-        
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(.easeIn(duration: 0.1), value: configuration.isPressed)
-            .onAppear {
-                withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) {
-                    rotation = 360
-                }
-                withAnimation(.linear(duration: 2).repeatForever(autoreverses: false)) {
-                    dashPhase = -440 // moves the dash around the perimeter continuously
-                }
-            }
     }
 }

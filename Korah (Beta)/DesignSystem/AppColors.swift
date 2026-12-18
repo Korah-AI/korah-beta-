@@ -2,166 +2,211 @@ import SwiftUI
 
 // MARK: - Color Tokens
 
-/// Semantic color tokens that adapt to light/dark mode
+/// Semantic color tokens that adapt to light/dark mode.
+/// Mirrors the web app's flat neutral tokens (korah-bot/app/korah-chat.css,
+/// docs/UI-DESIGN-SYSTEM.md in korah-web). Surfaces are neutral; colour lives
+/// in text, icons and solid fills (the tones below).
 /// Usage: Color.kBackground, Color.kSurface, etc.
 extension Color {
-    
-    // MARK: - Backgrounds
-    
-    /// Primary background color (near-white in light, charcoal in dark)
+
+    // MARK: - Backgrounds (--bg / --bg2)
+
     static var kBackground: Color {
-        Color("kBackground", bundle: nil)
+        .adaptive(light: .Light.background, dark: .Dark.background)
     }
-    
-    /// Secondary background for elevated surfaces
+
     static var kBackgroundSecondary: Color {
-        Color("kBackgroundSecondary", bundle: nil)
+        .adaptive(light: .Light.backgroundSecondary, dark: .Dark.backgroundSecondary)
     }
-    
-    // MARK: - Surfaces
-    
-    /// Card and elevated surface background
+
+    // MARK: - Surfaces (--sf / --sf2)
+
+    /// Cards, panels, modals.
     static var kSurface: Color {
-        Color("kSurface", bundle: nil)
+        .adaptive(light: .Light.surface, dark: .Dark.surface)
     }
-    
-    /// Elevated surface (modals, sheets)
+
+    /// Inputs, chips, tracks, rows inside a card.
     static var kSurfaceElevated: Color {
-        Color("kSurfaceElevated", bundle: nil)
+        .adaptive(light: .Light.surfaceElevated, dark: .Dark.surfaceElevated)
     }
-    
-    // MARK: - Text
-    
-    /// Primary text color
+
+    // MARK: - Card tokens (onboarding + auth)
+
+    /// Cards that float on the star background (onboarding slides, the
+    /// login/signup bento). They now follow the neutral surfaces like every
+    /// other card.
+    static var kCardGrey: Color { kSurface }
+    /// Controls sitting on top of a `kCardGrey` card.
+    static var kCardGreyRaised: Color { kSurfaceElevated }
+    static var kCardGreyStroke: Color { kBorder }
+    static var kCardInk: Color { kTextPrimary }
+    static var kCardInkSoft: Color { kTextSecondary }
+
+    // MARK: - Text (--tx / --tx2 / --tx3)
+
     static var kTextPrimary: Color {
-        Color("kTextPrimary", bundle: nil)
+        .adaptive(light: .Light.textPrimary, dark: .Dark.textPrimary)
     }
-    
-    /// Secondary/muted text color
+
     static var kTextSecondary: Color {
-        Color("kTextSecondary", bundle: nil)
+        .adaptive(light: .Light.textSecondary, dark: .Dark.textSecondary)
     }
-    
-    /// Tertiary/placeholder text color
+
     static var kTextTertiary: Color {
-        Color("kTextTertiary", bundle: nil)
+        .adaptive(light: .Light.textTertiary, dark: .Dark.textTertiary)
     }
-    
+
+    // MARK: - Tones
+    //
+    // One solid colour per tone, used for tone text, icons and fills under
+    // white text. Dark uses the 500 shade, light the 600 shade so the same
+    // colour reads on white and still carries white text.
+
+    static var kBlue: Color {
+        .adaptive(light: Color(red: 0.145, green: 0.388, blue: 0.922),   // #2563eb
+                  dark: Color(red: 0.231, green: 0.510, blue: 0.965))    // #3b82f6
+    }
+
+    static var kGreen: Color {
+        .adaptive(light: Color(red: 0.086, green: 0.639, blue: 0.290),   // #16a34a
+                  dark: Color(red: 0.133, green: 0.773, blue: 0.369))    // #22c55e
+    }
+
+    static var kAmber: Color {
+        .adaptive(light: Color(red: 0.851, green: 0.467, blue: 0.024),   // #d97706
+                  dark: Color(red: 0.961, green: 0.620, blue: 0.043))    // #f59e0b
+    }
+
+    static var kPink: Color {
+        .adaptive(light: Color(red: 0.859, green: 0.153, blue: 0.467),   // #db2777
+                  dark: Color(red: 0.925, green: 0.282, blue: 0.600))    // #ec4899
+    }
+
+    static var kOrange: Color {
+        .adaptive(light: Color(red: 0.918, green: 0.345, blue: 0.047),   // #ea580c
+                  dark: Color(red: 0.976, green: 0.451, blue: 0.086))    // #f97316
+    }
+
+    static var kTeal: Color {
+        .adaptive(light: Color(red: 0.051, green: 0.580, blue: 0.533),   // #0d9488
+                  dark: Color(red: 0.078, green: 0.722, blue: 0.651))    // #14b8a6
+    }
+
+    static var kRed: Color {
+        .adaptive(light: Color(red: 0.863, green: 0.149, blue: 0.149),   // #dc2626
+                  dark: Color(red: 0.937, green: 0.267, blue: 0.267))    // #ef4444
+    }
+
+    /// Rotate by index so adjacent items never share a tone.
+    static let kTonePalette: [Color] = [.kBlue, .kOrange, .kTeal, .kPink, .kAmber, .kGreen, .kRed]
+
     // MARK: - Accent
-    
-    /// Primary accent color (purple)
-    static var kAccent: Color {
-        Color("kAccent", bundle: nil)
-    }
-    
-    /// Accent color for user messages in chat
-    static var kAccentUser: Color {
-        Color("kAccentUser", bundle: nil)
-    }
-    
-    /// Accent color for assistant messages in chat
-    static var kAccentAssistant: Color {
-        Color("kAccentAssistant", bundle: nil)
-    }
-    
+    //
+    // The old purple brand accent is retired. kAccent now resolves to blue,
+    // the default tone, so existing callers pick up the new look.
+
+    static var kAccent: Color { kBlue }
+
+    static var kAccentLight: Color { kBlue }
+
+    static var kAccentAlt: Color { kPink }
+
+    static var kAccentUser: Color { kBlue }
+
+    static var kAccentAssistant: Color { kSurface }
+
     // MARK: - Semantic
-    
-    /// Success color (green)
-    static var kSuccess: Color {
-        Color("kSuccess", bundle: nil)
+
+    static var kSuccess: Color { kGreen }
+
+    static var kWarning: Color { kAmber }
+
+    /// Gold accent, same as kWarning but named to match the web token
+    static var kGold: Color { kWarning }
+
+    static var kError: Color { kRed }
+
+    // MARK: - Mood (--mg / --my / --mr)
+
+    static var kMoodGreen: Color {
+        .adaptive(light: Color(red: 0.086, green: 0.639, blue: 0.290),   // #16a34a
+                  dark: Color(red: 0.133, green: 0.773, blue: 0.369))    // #22c55e
     }
-    
-    /// Warning color (yellow/orange)
-    static var kWarning: Color {
-        Color("kWarning", bundle: nil)
+
+    static var kMoodYellow: Color {
+        .adaptive(light: Color(red: 0.792, green: 0.541, blue: 0.016),   // #ca8a04
+                  dark: Color(red: 0.918, green: 0.702, blue: 0.031))    // #eab308
     }
-    
-    /// Error/destructive color (red)
-    static var kError: Color {
-        Color("kError", bundle: nil)
+
+    static var kMoodRed: Color {
+        .adaptive(light: Color(red: 0.863, green: 0.149, blue: 0.149),   // #dc2626
+                  dark: Color(red: 0.937, green: 0.267, blue: 0.267))    // #ef4444
     }
-    
-    // MARK: - Separators & Borders
-    
-    /// Separator/divider color
+
+    // MARK: - Borders (--bd / --bd2)
+
     static var kSeparator: Color {
-        Color("kSeparator", bundle: nil)
+        .adaptive(light: .Light.separator, dark: .Dark.separator)
     }
-    
-    /// Border color for cards and inputs
+
     static var kBorder: Color {
-        Color("kBorder", bundle: nil)
+        .adaptive(light: .Light.border, dark: .Dark.border)
     }
+
+    /// Off, like the web's --glow. Kept so older shadows render nothing.
+    static var kGlow: Color { .clear }
 }
 
-// MARK: - Fallback Colors (for when Asset Catalog colors aren't available)
+// MARK: - Raw values
 
 extension Color {
-    
-    /// Light mode color palette (Updated to match web theme)
+
+    /// Light mode neutrals (zinc, matching the web light theme)
     enum Light {
-        // Backgrounds - Light purple tints
-        static let background = Color(red: 0.980, green: 0.973, blue: 1.0)         // #faf8ff
-        static let backgroundSecondary = Color(red: 0.953, green: 0.937, blue: 1.0) // #f3efff
-        static let surface = Color.white
-        static let surfaceElevated = Color.white
-        
-        // Text - Dark purple tints
-        static let textPrimary = Color(red: 0.102, green: 0.039, blue: 0.235)      // #1a0a3c
-        static let textSecondary = Color(red: 0.353, green: 0.290, blue: 0.478)    // #5a4a7a
-        static let textTertiary = Color(red: 0.565, green: 0.502, blue: 0.667)     // #9080aa
-        
-        // Accent - Purple from web (#7c3aed lighter variant)
-        static let accent = Color(red: 0.486, green: 0.227, blue: 0.929)          // #7c3aed
-        static let accentLight = Color(red: 0.545, green: 0.361, blue: 0.965)     // #8b5cf6
-        static let accentUser = Color(red: 0.486, green: 0.227, blue: 0.929)
-        static let accentAssistant = Color(red: 0.953, green: 0.937, blue: 1.0)   // Light surface
-        
-        // Semantic colors
-        static let success = Color(red: 0.024, green: 0.588, blue: 0.412)         // #059669
-        static let warning = Color(red: 0.851, green: 0.541, blue: 0.024)         // #d97706
-        static let error = Color(red: 0.863, green: 0.149, blue: 0.149)           // #dc2626
-        static let info = Color(red: 0.486, green: 0.227, blue: 0.929)
-        
-        // Borders & Separators
-        static let separator = Color(red: 0.427, green: 0.157, blue: 0.851).opacity(0.1)  // Purple-tinted
-        static let border = Color(red: 0.427, green: 0.157, blue: 0.851).opacity(0.18)    // Purple-tinted
-        
-        // Glow effect color
-        static let glow = Color(red: 0.427, green: 0.157, blue: 0.851).opacity(0.15)      // Softer glow for light mode
+        static let background = Color.white                                         // #fff
+        static let backgroundSecondary = Color(red: 0.980, green: 0.980, blue: 0.980) // #fafafa
+        static let surface = Color.white                                            // #fff
+        static let surfaceElevated = Color(red: 0.957, green: 0.957, blue: 0.961)   // #f4f4f5
+
+        static let textPrimary = Color(red: 0.035, green: 0.035, blue: 0.043)       // #09090b
+        static let textSecondary = Color(red: 0.424, green: 0.424, blue: 0.463)     // #6c6c76
+        static let textTertiary = Color(red: 0.608, green: 0.608, blue: 0.639)      // #9b9ba3
+
+        static let separator = Color(red: 0.937, green: 0.937, blue: 0.945)         // #efeff1
+        static let border = Color(red: 0.894, green: 0.894, blue: 0.906)            // #e4e4e7
+
+        // Tone raw values, kept for callers that build Color.adaptive by hand
+        static let accent = Color(red: 0.145, green: 0.388, blue: 0.922)           // #2563eb blue
+        static let accentLight = accent
+        static let success = Color(red: 0.086, green: 0.639, blue: 0.290)          // #16a34a
+        static let warning = Color(red: 0.851, green: 0.467, blue: 0.024)          // #d97706
+        static let error = Color(red: 0.863, green: 0.149, blue: 0.149)            // #dc2626
+        static let info = accent
+        static let glow = Color.clear
     }
-    
-    /// Dark mode color palette (Updated to match web theme - brightened)
+
+    /// Dark mode neutrals (true black page, #121212 cards)
     enum Dark {
-        // Backgrounds - Brighter purple-black scheme
-        static let background = Color(red: 0.047, green: 0.035, blue: 0.102)        // Brightened from #06040f
-        static let backgroundSecondary = Color(red: 0.071, green: 0.055, blue: 0.157) // Brightened from #0d0920
-        static let surface = Color(red: 0.098, green: 0.071, blue: 0.196)           // Brightened from #120c28
-        static let surfaceElevated = Color(red: 0.149, green: 0.106, blue: 0.275)  // Brighter variant
-        
-        // Text - From web theme (#f0eaff, #a89dc0, #6b5f88)
-        static let textPrimary = Color(red: 0.941, green: 0.918, blue: 1.0)        // #f0eaff
-        static let textSecondary = Color(red: 0.659, green: 0.616, blue: 0.753)    // #a89dc0
-        static let textTertiary = Color(red: 0.420, green: 0.373, blue: 0.533)     // #6b5f88
-        
-        // Accent - Purple gradient from web (#8b5cf6, #a78bfa)
-        static let accent = Color(red: 0.545, green: 0.361, blue: 0.965)          // #8b5cf6
-        static let accentLight = Color(red: 0.655, green: 0.545, blue: 0.980)     // #a78bfa
-        static let accentUser = Color(red: 0.545, green: 0.361, blue: 0.965)      // Same as accent
-        static let accentAssistant = Color(red: 0.071, green: 0.047, blue: 0.157) // Dark surface
-        
-        // Semantic colors
-        static let success = Color(red: 0.204, green: 0.831, blue: 0.600)         // #34d399 (green)
-        static let warning = Color(red: 0.984, green: 0.749, blue: 0.141)         // #fbbf24 (gold)
-        static let error = Color(red: 0.973, green: 0.443, blue: 0.443)           // #f87171 (red)
-        static let info = Color(red: 0.545, green: 0.361, blue: 0.965)            // Same as accent
-        
-        // Borders & Separators - Purple-tinted from web
-        static let separator = Color(red: 0.545, green: 0.361, blue: 0.965).opacity(0.1)  // rgba(139,92,246,.1)
-        static let border = Color(red: 0.545, green: 0.361, blue: 0.965).opacity(0.2)     // rgba(139,92,246,.2)
-        
-        // Glow effect color
-        static let glow = Color(red: 0.545, green: 0.361, blue: 0.965).opacity(0.35)      // rgba(139,92,246,.35)
+        static let background = Color.black                                         // #000
+        static let backgroundSecondary = Color(red: 0.039, green: 0.039, blue: 0.039) // #0a0a0a
+        static let surface = Color(red: 0.071, green: 0.071, blue: 0.071)           // #121212
+        static let surfaceElevated = Color(red: 0.102, green: 0.102, blue: 0.102)   // #1a1a1a
+
+        static let textPrimary = Color.white                                        // #fff
+        static let textSecondary = Color(red: 0.545, green: 0.545, blue: 0.545)     // #8b8b8b
+        static let textTertiary = Color(red: 0.420, green: 0.420, blue: 0.420)     // #6b6b6b
+
+        static let separator = Color(red: 0.102, green: 0.102, blue: 0.102)         // #1a1a1a
+        static let border = Color(red: 0.141, green: 0.141, blue: 0.141)            // #242424
+
+        static let accent = Color(red: 0.231, green: 0.510, blue: 0.965)           // #3b82f6 blue
+        static let accentLight = accent
+        static let success = Color(red: 0.133, green: 0.773, blue: 0.369)          // #22c55e
+        static let warning = Color(red: 0.961, green: 0.620, blue: 0.043)          // #f59e0b
+        static let error = Color(red: 0.937, green: 0.267, blue: 0.267)            // #ef4444
+        static let info = accent
+        static let glow = Color.clear
     }
 }
 
@@ -179,47 +224,6 @@ extension Color {
                 return UIColor(light)
             }
         })
-    }
-}
-
-// MARK: - Gradients
-
-extension LinearGradient {
-    
-    /// Primary background gradient
-    static var kBackgroundGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color.adaptive(light: .Light.background, dark: .Dark.background),
-                Color.adaptive(light: .Light.backgroundSecondary, dark: .Dark.backgroundSecondary)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-    
-    /// Accent gradient for buttons and highlights (Purple gradient from web: #5b21b6 → #8b5cf6)
-    static var kAccentGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color(red: 0.357, green: 0.129, blue: 0.714),  // #5b21b6
-                Color(red: 0.545, green: 0.361, blue: 0.965)   // #8b5cf6
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-    
-    /// Purple gradient for user message bubbles (same as accent)
-    static var kPurpleGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color(red: 0.357, green: 0.129, blue: 0.714),  // #5b21b6
-                Color(red: 0.545, green: 0.361, blue: 0.965)   // #8b5cf6
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
     }
 }
 
@@ -252,36 +256,6 @@ extension View {
         self.shadow(
             color: Color.black.opacity(0.15),
             radius: 24,
-            x: 0,
-            y: 12
-        )
-    }
-    
-    /// Accent glow shadow
-    func kShadowAccent() -> some View {
-        self.shadow(
-            color: Color.adaptive(light: .Light.accent, dark: .Dark.accent).opacity(0.3),
-            radius: 12,
-            x: 0,
-            y: 4
-        )
-    }
-    
-    /// Purple glow shadow (matches web theme glow effect)
-    func kShadowGlow() -> some View {
-        self.shadow(
-            color: Color.adaptive(light: .Light.glow, dark: .Dark.glow),
-            radius: 20,
-            x: 0,
-            y: 6
-        )
-    }
-    
-    /// Large purple glow shadow for prominent elements
-    func kShadowGlowLarge() -> some View {
-        self.shadow(
-            color: Color.adaptive(light: .Light.glow, dark: .Dark.glow),
-            radius: 36,
             x: 0,
             y: 12
         )

@@ -82,18 +82,18 @@ extension View {
     }
 }
 
-// MARK: - Modern Background Modifiers
+// MARK: - Background Modifiers
 
 extension View {
     
-    /// Apply the modern Korah background gradient
+    /// Apply the solid Korah page background, optionally with the star field
     func kBackground(withStars: Bool = false) -> some View {
         self.background(
             Group {
                 if withStars {
                     TwinklingStarsBackground(starCount: 80)
                 } else {
-                    LinearGradient.kBackgroundGradient
+                    Color.kBackground
                         .ignoresSafeArea()
                 }
             }
@@ -104,7 +104,7 @@ extension View {
     func kSurfaceBackground() -> some View {
         self.background(
             RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                .fill(Color.adaptive(light: .Light.surface, dark: .Dark.surface))
+                .fill(Color.kSurface)
         )
     }
     
@@ -112,80 +112,50 @@ extension View {
     func kElevatedBackground() -> some View {
         self.background(
             RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                .fill(Color.adaptive(light: .Light.surfaceElevated, dark: .Dark.surfaceElevated))
+                .fill(Color.kSurfaceElevated)
         )
-        .kShadowSubtle()
     }
     
-    /// Apply glass effect with purple tint (uses Apple's Liquid Glass on iOS 18+)
-    func kGlassEffect(cornerRadius: CGFloat = CornerRadius.card, interactive: Bool = false) -> some View {
-        Group {
-            if #available(iOS 18.0, *) {
-                // Use Apple's official Liquid Glass effect with subtle purple tint
-                self
-                    .background(
-                        Color.adaptive(light: .Light.surface, dark: .Dark.surface).opacity(0.02)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .stroke(Color.adaptive(light: .Light.border, dark: .Dark.border).opacity(0.3), lineWidth: 0.5)
-                    )
-                    .glassEffect(
-                        interactive ? 
-                            Glass.regular.tint(Color.adaptive(light: .Light.accent, dark: .Dark.accent).opacity(0.15)).interactive() : 
-                            Glass.regular.tint(Color.adaptive(light: .Light.accent, dark: .Dark.accent).opacity(0.15)),
-                        in: .rect(cornerRadius: cornerRadius)
-                    )
-            } else {
-                // Fallback for iOS 17 and earlier with subtle purple tint
-                self
-                    .background(
-                        ZStack {
-                            // Ultra thin material for glass effect
-                            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                                .fill(.ultraThinMaterial)
-                            
-                            // Very subtle purple-tinted overlay
-                            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                                .fill(Color.adaptive(light: .Light.surface, dark: .Dark.surface).opacity(0.1))
-                        }
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                            .stroke(Color.adaptive(light: .Light.border, dark: .Dark.border).opacity(0.3), lineWidth: 0.5)
-                    )
-            }
-        }
+    /// The flat panel every card sits on: a solid `kSurface` fill with a
+    /// hairline `kBorder` stroke. No blur, glass or tint.
+    func kPanel(cornerRadius: CGFloat = CornerRadius.card) -> some View {
+        self
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(Color.kSurface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(Color.kBorder, lineWidth: 1)
+            )
     }
 }
 
-// MARK: - Modern Card Modifier
+// MARK: - Card Modifier
 
 extension View {
     
-    /// Apply modern card styling with glass effect
-    func kCard(cornerRadius: CGFloat = CornerRadius.card, interactive: Bool = false) -> some View {
+    /// Padded flat card
+    func kCard(cornerRadius: CGFloat = CornerRadius.card) -> some View {
         self
             .padding(Spacing.md)
-            .kGlassEffect(cornerRadius: cornerRadius, interactive: interactive)
-            .kShadowSubtle()
+            .kPanel(cornerRadius: cornerRadius)
     }
     
-    /// Apply accent card styling
+    /// Card filled with the accent tone, for white content
     func kAccentCard() -> some View {
         self
             .padding(Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .fill(Color.adaptive(light: .Light.accent, dark: .Dark.accent))
+                    .fill(Color.kAccent)
             )
-            .kShadowAccent()
     }
 }
 
 // MARK: - Button Styles
 
-/// Modern primary button style (with purple gradient and glow from web theme)
+/// Primary button: a solid blue fill with white text.
 struct KPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     
@@ -197,48 +167,48 @@ struct KPrimaryButtonStyle: ButtonStyle {
             .frame(height: ComponentSize.Button.medium)
             .background(
                 RoundedRectangle(cornerRadius: CornerRadius.button, style: .continuous)
-                    .fill(LinearGradient.kPurpleGradient)
+                    .fill(Color.kAccent)
             )
-            .kShadowGlow()
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled ? 1 : 0.4)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(KAnimation.quick, value: configuration.isPressed)
     }
 }
 
-/// Modern secondary button style
+/// Secondary button: neutral surface, hairline border, blue label.
 struct KSecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.kHeadline)
-            .foregroundStyle(Color.adaptive(light: .Light.accent, dark: .Dark.accent))
+            .foregroundStyle(Color.kAccent)
             .frame(maxWidth: .infinity)
             .frame(height: ComponentSize.Button.medium)
             .background(
                 RoundedRectangle(cornerRadius: CornerRadius.button, style: .continuous)
-                    .fill(Color.adaptive(light: .Light.accent.opacity(0.1), dark: .Dark.accent.opacity(0.15)))
+                    .fill(configuration.isPressed ? Color.kSurfaceElevated : Color.kSurface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: CornerRadius.button, style: .continuous)
-                    .stroke(Color.adaptive(light: .Light.accent.opacity(0.3), dark: .Dark.accent.opacity(0.3)), lineWidth: 1)
+                    .stroke(Color.kBorder, lineWidth: 1)
             )
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled ? 1 : 0.4)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(KAnimation.quick, value: configuration.isPressed)
     }
 }
 
-/// Modern ghost/text button style
+/// Text button in the accent tone
 struct KGhostButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.kSubheadline)
-            .foregroundStyle(Color.adaptive(light: .Light.accent, dark: .Dark.accent))
+            .foregroundStyle(Color.kAccent)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(KAnimation.quick, value: configuration.isPressed)
     }
 }
 
@@ -252,27 +222,6 @@ extension ButtonStyle where Self == KSecondaryButtonStyle {
 
 extension ButtonStyle where Self == KGhostButtonStyle {
     static var kGhost: KGhostButtonStyle { KGhostButtonStyle() }
-}
-
-/// Glass button style using Apple's liquid glass (iOS 18+) or fallback
-struct KGlassButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-    
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.kHeadline)
-            .foregroundStyle(Color.adaptive(light: .Light.textPrimary, dark: .Dark.textPrimary))
-            .padding(.horizontal, Spacing.md)
-            .padding(.vertical, Spacing.sm)
-            .kGlassEffect(cornerRadius: CornerRadius.button, interactive: true)
-            .opacity(isEnabled ? 1 : 0.5)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
-    }
-}
-
-extension ButtonStyle where Self == KGlassButtonStyle {
-    static var kGlass: KGlassButtonStyle { KGlassButtonStyle() }
 }
 
 // MARK: - Haptics
@@ -313,17 +262,17 @@ enum Haptics {
 // MARK: - Animation Constants
 
 enum KAnimation {
-    /// Quick spring animation for interactions
-    static let quick = Animation.spring(response: 0.3, dampingFraction: 0.7)
+    // Near-critically damped springs: they settle without a visible
+    // overshoot, matching the web's cubic-bezier(.23, 1, .32, 1) ease.
+
+    /// Presses, selections, toggles, tint changes
+    static let quick = Animation.spring(response: 0.25, dampingFraction: 0.9)
     
-    /// Standard spring animation
-    static let standard = Animation.spring(response: 0.4, dampingFraction: 0.75)
+    /// Step and page changes, progress fills
+    static let standard = Animation.spring(response: 0.35, dampingFraction: 0.9)
     
-    /// Smooth spring animation for larger movements
-    static let smooth = Animation.spring(response: 0.5, dampingFraction: 0.8)
-    
-    /// Bouncy spring for playful interactions
-    static let bouncy = Animation.spring(response: 0.35, dampingFraction: 0.6)
+    /// Larger movements
+    static let smooth = Animation.spring(response: 0.45, dampingFraction: 0.92)
 }
 
 // MARK: - Glass Effect Container Helper
