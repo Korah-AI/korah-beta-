@@ -26,10 +26,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 struct KorahApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @State private var authCheckComplete = false
-    /// Launch overlay (icon → "Korah AI" lockup → zoom) stays up until its
+    /// Launch overlay (liquid glass reveal of the mascot) stays up until its
     /// animation finishes AND the auth check is done. No spinner, ever.
     @State private var showLaunchOverlay = true
-    /// Same lockup + zoom, replayed right after a fresh login/signup/Google/
+    /// Same reveal, replayed right after a fresh login/signup/Google/
     /// Apple/guest sign-in — not just on cold launch.
     @State private var showPostAuthAnimation = false
     private let authManager = AuthManager.shared
@@ -80,10 +80,10 @@ struct KorahApp: App {
                     }
                 }
 
-                // Launch overlay: app icon while auth loads, then the
-                // "Korah AI" reveal + zoom-through into the app.
+                // Launch overlay: the glass reveal plays while auth loads,
+                // then fades into the app.
                 if showLaunchOverlay {
-                    LaunchAnimationView(isReady: authCheckComplete) {
+                    GlassRevealView(isReady: authCheckComplete) {
                         showLaunchOverlay = false
                     }
                     .zIndex(1)
@@ -91,9 +91,9 @@ struct KorahApp: App {
 
                 // Same reveal, replayed after a fresh sign-in (the
                 // underlying content has already switched to LauncherView
-                // by this point, so the zoom-through reveals the main app).
+                // by this point, so the fade reveals the main app).
                 if showPostAuthAnimation {
-                    LaunchAnimationView(isReady: true) {
+                    GlassRevealView(isReady: true) {
                         showPostAuthAnimation = false
                     }
                     .zIndex(1)
