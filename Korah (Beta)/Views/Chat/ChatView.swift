@@ -13,16 +13,23 @@ struct ChatView: View {
     @State private var cameraIsReady = false
     @State private var showHistory = false
 
+    private let modeAnimation = Animation.easeInOut(duration: 0.3)
+
     var body: some View {
         NavigationStack {
-            ZStack {
-                chatContent
-                    .opacity(showCameraMode ? 0 : 1)
+            ZStack(alignment: .top) {
+                ZStack {
+                    chatContent
+                        .opacity(showCameraMode ? 0 : 1)
 
-                if showCameraMode {
-                    cameraMode
-                        .transition(.opacity)
+                    if showCameraMode {
+                        cameraMode
+                            .transition(.opacity)
+                    }
                 }
+
+                // One header above both modes so the toggle slides instead of cross-fading
+                header
             }
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -32,8 +39,8 @@ struct ChatView: View {
 
     private var chatContent: some View {
         VStack(spacing: 0) {
-            // Custom Liquid Glass header with the Camera / Chat toggle
-            header
+            // Room for the header overlaid in body
+            Color.clear.frame(height: ChatHeaderBar.height)
 
             // Messages list or empty state
                 if viewModel.isEmpty {
@@ -131,8 +138,6 @@ struct ChatView: View {
             )
             .ignoresSafeArea()
 
-            header
-
             // Center crosshair once the preview is live
             if cameraIsReady {
                 Image("crosshare")
@@ -154,11 +159,11 @@ struct ChatView: View {
             showCameraMode: showCameraMode,
             onSelectCamera: {
                 hideKeyboard()
-                withAnimation(KAnimation.quick) { showCameraMode = true }
+                withAnimation(modeAnimation) { showCameraMode = true }
                 Haptics.selection()
             },
             onSelectChat: {
-                withAnimation(KAnimation.quick) { showCameraMode = false }
+                withAnimation(modeAnimation) { showCameraMode = false }
                 Haptics.selection()
             },
             onNewChat: { viewModel.clearChat() },
@@ -246,9 +251,13 @@ struct ChatView: View {
 
 // MARK: - Chat Header Bar
 
-/// Floating Liquid Glass toolbar: chat-history button, centered Camera / Chat
-/// toggle, and new-chat / delete actions (the latter hidden in camera mode).
+/// Header with no bar behind it: chat-history button, centered Chat / Camera
+/// toggle, and new-chat / delete actions, each a standalone box. In camera
+/// mode the actions fade out and only the toggle remains.
 private struct ChatHeaderBar: View {
+    /// Total height the header occupies, so chat content can reserve the space.
+    static let height: CGFloat = 64
+
     let onHistory: () -> Void
     let showCameraMode: Bool
     let onSelectCamera: () -> Void
@@ -257,66 +266,83 @@ private struct ChatHeaderBar: View {
     let onDelete: () -> Void
     let deleteDisabled: Bool
 
+    @Namespace private var toggleNamespace
+
     var body: some View {
         ZStack {
-            // Centered Camera / Chat switcher
+            // Centered Chat / Camera switcher
             modeToggle
 
             // Side actions
-            HStack(spacing: Spacing.xxs) {
+            HStack(spacing: Spacing.xs) {
                 iconButton("clock.arrow.circlepath", tint: Color.kTextPrimary, action: onHistory)
                     .accessibilityLabel("Chat history")
 
                 Spacer()
 
-                if !showCameraMode {
-                    iconButton("square.and.pencil", tint: Color.kTextPrimary, action: onNewChat)
-                        .accessibilityLabel("New chat")
+                iconButton("square.and.pencil", tint: Color.kTextPrimary, action: onNewChat)
+                    .accessibilityLabel("New chat")
 
-                    iconButton(
-                        "trash",
-                        tint: deleteDisabled ? Color.kTextTertiary : SATAccent.red.solid,
-                        action: onDelete
-                    )
-                    .disabled(deleteDisabled)
-                    .accessibilityLabel("Delete chat")
-                }
+                iconButton(
+                    "trash",
+                    tint: deleteDisabled ? Color.kTextTertiary : SATAccent.red.solid,
+                    action: onDelete
+                )
+                .disabled(deleteDisabled)
+                .accessibilityLabel("Delete chat")
             }
+            .opacity(showCameraMode ? 0 : 1)
+            .allowsHitTesting(!showCameraMode)
         }
-        .padding(.horizontal, Spacing.sm)
-        .padding(.vertical, Spacing.xs)
-        .satGlassBar()
         .padding(.horizontal, Spacing.md)
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.xxs)
     }
 
     private var modeToggle: some View {
-        HStack(spacing: 2) {
-            toggleChip(title: "Camera", icon: "camera.fill", active: showCameraMode, action: onSelectCamera)
-            toggleChip(title: "Chat", icon: "message.fill", active: !showCameraMode, action: onSelectChat)
+        HStack(spacing: 4) {
+            toggleSegment(title: "Chat", icon: "message.fill", active: !showCameraMode, action: onSelectChat)
+            toggleSegment(title: "Camera", icon: "camera.fill", active: showCameraMode, action: onSelectCamera)
         }
-        .padding(3)
-        .background(Capsule().fill(Color.kSurfaceElevated))
-        .overlay(Capsule().stroke(Color.kBorder, lineWidth: 1))
+        .padding(4)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(showCameraMode ? Color.black.opacity(0.6) : Color.kSurfaceElevated)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(showCameraMode ? Color.white.opacity(0.14) : Color.kBorder, lineWidth: 1)
+        )
+        .animation(.easeInOut(duration: 0.3), value: showCameraMode)
     }
 
-    private func toggleChip(title: String, icon: String, active: Bool, action: @escaping () -> Void) -> some View {
+    private func toggleSegment(title: String, icon: String, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 5) {
+            HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 12, weight: .semibold))
-                Text(title)
-                    .font(.kCaption.weight(.semibold))
+                    .font(.system(size: 20, weight: .semibold))
+
+                if active {
+                    Text(title)
+                        .font(.system(size: 15, weight: .semibold))
+                        .lineLimit(1)
+                        .transition(.opacity)
+                }
             }
-            .foregroundStyle(active ? .white : Color.kTextSecondary)
-            .padding(.vertical, 6)
-            .padding(.horizontal, Spacing.sm)
-            .background(
-                Capsule().fill(active ? AnyShapeStyle(SATAccent.blue.solid) : AnyShapeStyle(Color.clear))
-            )
+            .foregroundStyle(active ? Color.white : (showCameraMode ? Color.white.opacity(0.7) : Color.kTextSecondary))
+            .padding(.horizontal, 13)
+            .frame(minWidth: 48, minHeight: 44)
+            .background {
+                if active {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(SATAccent.blue.solid)
+                        .matchedGeometryEffect(id: "modeIndicator", in: toggleNamespace)
+                }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
     }
 
     private func iconButton(_ name: String, tint: Color, action: @escaping () -> Void) -> some View {
@@ -325,9 +351,11 @@ private struct ChatHeaderBar: View {
             action()
         } label: {
             Image(systemName: name)
-                .font(.headline)
+                .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
+                .frame(width: 52, height: 52)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.kSurfaceElevated))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.kBorder, lineWidth: 1))
                 .contentShape(Rectangle())
         }
     }
