@@ -16,11 +16,9 @@ enum SATExamDates {
     ///
     /// Add new rows here as they're published. Nothing else needs touching.
     private static let announced: [DateComponents] = [
-        DateComponents(year: 2026, month: 8, day: 22),
-        DateComponents(year: 2026, month: 10, day: 3),
-        DateComponents(year: 2026, month: 11, day: 7),
-        DateComponents(year: 2026, month: 12, day: 5),
-        DateComponents(year: 2027, month: 3, day: 13),
+        DateComponents(year: 2027, month: 3, day: 6),
+        DateComponents(year: 2027, month: 5, day: 1),
+        DateComponents(year: 2027, month: 6, day: 5),
     ]
 
     /// Announced dates that haven't passed yet, soonest first, capped at
