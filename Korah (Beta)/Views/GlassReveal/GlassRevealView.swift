@@ -19,13 +19,15 @@ struct GlassRevealView: View {
     @State private var start = Date()
     @State private var played = false
     @State private var exiting = false
+    @State private var exitScale = 1.0
+    @State private var fadeOut = false
     /// Mirrors `isReady` into @State: the long-running .task captures the view value from launch.
     @State private var ready = false
 
     var body: some View {
         ZStack {
             Color.black
-                .opacity(exiting ? 0 : 1)
+                .opacity(fadeOut ? 0 : 1)
 
             GeometryReader { geo in
                 TimelineView(.animation(paused: logo == nil || played)) { context in
@@ -42,8 +44,8 @@ struct GlassRevealView: View {
                     }
                 }
             }
-            .scaleEffect(exiting && !reduceMotion ? 12 : 1)
-            .opacity(exiting ? 0 : 1)
+            .scaleEffect(exitScale)
+            .opacity(fadeOut ? 0 : 1)
         }
         .ignoresSafeArea()
         .accessibilityLabel("Korah")
@@ -74,13 +76,22 @@ struct GlassRevealView: View {
     /// Reduced motion keeps the glass still frame, so it stays a plain fade.
     private var cutout: Bool { played && !reduceMotion }
 
-    /// Zooms the logo through the screen once the reveal has played AND the app is ready.
+    /// Pulls the logo back from the screen, then launches it through once the reveal has played AND the app is ready.
+    /// Reduced motion keeps a plain fade.
     private func maybeFinish() {
         guard played, ready, !exiting else { return }
-        withAnimation(.easeIn(duration: 0.5)) {
-            exiting = true
+        exiting = true
+        let pullBack = reduceMotion ? 0 : 0.3
+        if !reduceMotion {
+            withAnimation(.easeOut(duration: pullBack)) { exitScale = 0.88 }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + pullBack) {
+            withAnimation(.timingCurve(0.7, 0, 0.9, 0.5, duration: 0.5)) {
+                if !reduceMotion { exitScale = 12 }
+                fadeOut = true
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + pullBack + 0.55) {
             onComplete()
         }
     }
